@@ -1,0 +1,15 @@
+./.gitignore
+./app/.gitignore
+./app/build.gradle
+./app/proguard-rules.pro
+./app/src/main/AndroidManifest.xml
+./app/src/main/ic_launcher-playstore.png
+./build.gradle
+./docs/00-tree.txt
+./dump_il2cpp.cs
+./dump_unity.cs
+./gradle.properties
+./gradle/wrapper/gradle-wrapper.properties
+./gradlew
+./gradlew.bat
+./settings.gradle
