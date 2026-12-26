@@ -30,6 +30,11 @@ android {
             path file('src/main/jni/Android.mk')
         }
     }
+    lint {
+        // Mod sideload (bukan publish Google Play): bypass syarat targetSdk 31+ lint
+        checkReleaseBuilds false
+        abortOnError false
+    }
 }
 
 //dependencies must be placed below 'android' brackets to get it work on AIDE
