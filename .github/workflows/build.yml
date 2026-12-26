@@ -189,11 +189,17 @@ jobs:
           for f in decode.log mod-decode.log build.log manifest-final.xml; do
             if [ -f "work/harden/$f" ]; then cp "work/harden/$f" "docs/harden/$f"; fi
           done
-          git add docs/harden/
+          echo "::notice title=evidence_diag::$(
+            ls -la docs/harden/ | head -10 | tr '\n' '|'
+            wc -c docs/harden/* 2>/dev/null | tr '\n' '|'
+          )"
+          # *.log di-ignore repo — force-add agar evidence tetap re-checkable
+          git add -f docs/harden/ 2>/dev/null || git add docs/harden/
           if ! git diff --cached --quiet; then
             git commit -m "fix(pairip): CI harden evidence [skip ci]"
             for i in 1 2 3; do
-              git pull --rebase origin "$BR" >/dev/null 2>&1 || true
+              git fetch origin "$BR" >/dev/null 2>&1 || true
+              git rebase "origin/$BR" >/dev/null 2>&1 || true
               if git push origin "HEAD:$BR" 2>&1; then echo "evidence ter-push"; break; fi
               echo "push evidence gagal (percobaan $i)"; sleep 8
             done

@@ -210,3 +210,8 @@ else
   log "=== GATE STATIS: GAGAL — job di-fail ==="
   die "gate statis gagal (FAIL=1)"
 fi
+
+# tulang punggung bukti: salin verify.log ke job summary (terlihat di UI run)
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  cat "$V" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+fi
