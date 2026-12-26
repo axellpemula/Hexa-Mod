@@ -1,11 +1,11 @@
-=== HEXA MODS HARDEN — 2026-12-26T04:19:43Z ===
+=== HEXA MODS HARDEN — 2026-12-26T04:32:21Z ===
 BASE_APK=work/Epic.Conquest.2_3.2.3.apk
 b4cb214e1f86c99ec95a321e7a6586a4bf897acbb99698a3ad587adb97178303  work/Epic.Conquest.2_3.2.3.apk
 MOD_APK=dist/app-release.apk
-b17eecc1e5d45163ec0513c1c6f64795e535ddf8ba615c47cf75132765f8d896  dist/app-release.apk
+ac4fd7f6844ef4eb066b056710dc3d743829667430d4e3379d5db14eb43de739  dist/app-release.apk
 LAUNCHER_ACTIVITY=com.gacogames.ec2bridge.EpicConquestPlayerActivity
 
-== [P0] apktool decode (d -r) ==
+== [P0] apktool decode (FULL — manifest harus teks) ==
 decode OK: work/harden/base/smali work/harden/base/smali_classes2 work/harden/base/smali_classes3 work/harden/base/smali_classes4 
 
 == [P1] hapus smali com/pairip ==
@@ -60,13 +60,13 @@ hex pengganti: const-string 'com.gacogames.ec2bridge.EpicConquestPlayerActivity'
 alasan: launcher game EC2 = EpicConquestPlayerActivity (hasil triage manifest), bukan UnityPlayerActivity
 
 == [P4] patch AndroidManifest ==
-[manifest] android:name disisipkan ke <application> (0)
-[manifest] application android:name -> HexaApp (replace=0)
-[manifest] pairip activity dihapus (selfclosing=0, block=0)
-[manifest] CHECK_LICENSE permission dihapus (0)
-[manifest] SYSTEM_ALERT_WINDOW ditambahkan (0)
-[manifest] MainActivity + service Launcher ditambahkan (0)
+[manifest] application android:name -> HexaApp (replace=1)
+[manifest] pairip activity dihapus (selfclosing=1, block=0)
+[manifest] CHECK_LICENSE permission dihapus (1)
+[manifest] SYSTEM_ALERT_WINDOW ditambahkan (1)
+[manifest] MainActivity + service Launcher ditambahkan (1)
 [manifest] sisa 'com.pairip' di manifest: 0
+[manifest] validasi XML OK (root=manifest, <application>=1)
 [manifest] OK — manifest dipatch
 patch manifest: android:name->HexaApp; hapus LicenseActivity; hapus CHECK_LICENSE;
                +SYSTEM_ALERT_WINDOW; +MainActivity(launcher, label Hexa Mods); +service Launcher
@@ -77,52 +77,37 @@ a934a5c4c37112c068abf6ad1a3cfee92a69dc9fb908028570e93845e803dd09  work/harden/ba
 libhexamods.so disisipkan di lib/arm64-v8a/
 
 == [P6] apktool build ==
-build OK: 215229754 bytes
+build OK: 215297156 bytes
+bisect badging base-unsigned = OK
 
 == [P7] repack stored-libs + zipalign + apksigner ==
 [repack] entri .so/arsc yang di-STORED ulang: 8
+bisect badging base-stored = OK
+bisect badging base-aligned = OK
 V3.0 Signer: certificate DN: CN=Hexa Mods, OU=Hexa, O=Hexa, L=Indramayu, ST=Jawa Barat, C=ID
-V3.0 Signer: certificate SHA-256 digest: c37eba04e2d313d0ea4202c227a3d24521534046e5e58b2cdd71e312f5103be5
-V3.0 Signer: certificate SHA-1 digest: 525f04fb7beccfc49d58bb70fdb174ee1566b3e8
-V3.0 Signer: certificate MD5 digest: b12fe5cbee32ef63a017962602e18156
-WARNING: META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
-WARNING: META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+V3.0 Signer: certificate SHA-256 digest: ff0eb67e404c18c8468adae2eb835c9a0857cb5ffdba13c401bbd14c457e9bd9
+V3.0 Signer: certificate SHA-1 digest: b730fc9247ea900e6705c3f759a3973f209fb483
+V3.0 Signer: certificate MD5 digest: ab3b59f5f811a7b15217a70c5624de76
 signed: dist/hexamods-test.apk
 
 === GATE STATIS (7 cek wajib) ===
 G1 unzip|grep pairip = 0 (wajib 0)
 G2 smali final com/pairip = 0 (wajib 0)
-12-26 04:21:06.393  2880  2880 W ResourceType: Bad XML block: no root element node found
-
-dist/hexamods-test.apk: error: failed to parse binary AndroidManifest.xml: failed to initialize ResXMLTree.
-12-26 04:21:06.411  2882  2882 W ResourceType: Bad XML block: no root element node found
-
-dist/hexamods-test.apk: error: failed to parse binary AndroidManifest.xml: failed to initialize ResXMLTree.
-12-26 04:21:06.551  2883  2883 W ResourceType: Bad XML block: no root element node found
-
-ERROR: Resource AndroidManifest.xml is corrupt
-(aapt dump xmltree gagal — manifest-final.xml dari decode apktool, teks)
-manifest-final.xml: 39638 bytes (dump-aapt=0)
+manifest-final.xml: 45892 bytes (dump-aapt=1)
 G3 manifest final com.pairip = 0 (wajib 0)
-12-26 04:21:06.582  2895  2895 W ResourceType: Bad XML block: no root element node found
-
-dist/hexamods-test.apk: error: failed to parse binary AndroidManifest.xml: failed to initialize ResXMLTree.
-G3b aapt2 dump badging = GAGAL — manifest mungkin korup
-12-26 04:21:06.590  2898  2898 W ResourceType: Bad XML block: no root element node found
-
-ERROR: AndroidManifest.xml is corrupt
-G3b aapt dump badging = GAGAL — manifest mungkin korup
+G3b aapt2 dump badging = LULUS (package: name='com.GacoGames.EC2' versionCode='540' versionName='3.2.3' platformBuildVersionName='17)
+G3b aapt dump badging = LULUS (package: name='com.GacoGames.EC2' versionCode='540' versionName='3.2.3' platformBuildVersionName='17)
 baseline aapt2 badging BASE ori = LULUS
 G4 libhexamods.so di lib/arm64-v8a = 1 (wajib 1)
 G5 libil2cpp.so ada; sha256 final=0cfdb96da7d387c50691550e54561c33ae4cec5b448a0c041a5546d6286f629f
    sha256 ori  =0cfdb96da7d387c50691550e54561c33ae4cec5b448a0c041a5546d6286f629f
    status: SAMA — BENAR untuk Strategi B (native game tidak dipatch; deviasi terdokumentasi)
 G6 zipalign -c -p 4 = LULUS
-WARNING: META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
-WARNING: META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 G7 apksigner verify = LULUS
 
 Komponen mod di manifest final:
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.android.support.HexaApp" (Raw: "com.android.support.HexaApp")
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.android.support.MainActivity" (Raw: "com.android.support.MainActivity")
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.android.support.Launcher" (Raw: "com.android.support.Launcher")
 
-=== GATE STATIS: GAGAL — job di-fail ===
-gate statis gagal (FAIL=1)
+=== GATE STATIS: 7/7 LULUS ===
