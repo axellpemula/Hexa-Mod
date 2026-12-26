@@ -183,15 +183,20 @@ jobs:
         run: |
           git config user.name "hexa-ci-bot"
           git config user.email "hexa-ci-bot@users.noreply.github.com"
+          BR="${{ github.ref_name }}"
           mkdir -p docs/harden
           if [ -f work/harden/verify.log ]; then cp work/harden/verify.log docs/harden/verify.log; fi
           for f in decode.log mod-decode.log build.log manifest-final.xml; do
             if [ -f "work/harden/$f" ]; then cp "work/harden/$f" "docs/harden/$f"; fi
           done
           git add docs/harden/
-          if git diff --cached --quiet; then
-            echo "Tidak ada perubahan evidence"
-          else
+          if ! git diff --cached --quiet; then
             git commit -m "fix(pairip): CI harden evidence [skip ci]"
-            git push origin "HEAD:${{ github.ref_name }}"
+            for i in 1 2 3; do
+              git pull --rebase origin "$BR" >/dev/null 2>&1 || true
+              if git push origin "HEAD:$BR" 2>&1; then echo "evidence ter-push"; break; fi
+              echo "push evidence gagal (percobaan $i)"; sleep 8
+            done
+          else
+            echo "Tidak ada perubahan evidence"
           fi

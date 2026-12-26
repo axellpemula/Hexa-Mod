@@ -22,6 +22,16 @@ LAUNCHER="${LAUNCHER_ACTIVITY:-com.unity3d.player.UnityPlayerActivity}"
 
 log() { echo "$@" | tee -a "$V"; }
 
+# annotation GH (terbaca via check-runs API walau log run diblokir)
+ann() {
+  local msg
+  msg=$(printf '%s' "$3" | tr '\n\r\t' '   ' | sed 's/%/%25/g')
+  echo "::$1 title=$2::${msg:0:3500}"
+}
+
+die() { log "$@"; ann error "harden_fail" "=== verify.log tail === $(tail -c 2800 "$V")"; exit 1; }
+
+
 log "=== HEXA MODS HARDEN — $(date -u '+%FT%TZ') ==="
 log "BASE_APK=$BASE_APK"
 sha256sum "$BASE_APK" >> "$V"
@@ -36,7 +46,7 @@ cp "$BASE_APK" dist/rollback-1-base-original.apk
 # ---- [P0] decode base (smali + manifest; resource tetap mentah) ----
 log "== [P0] apktool decode (d -r) =="
 java -Xmx3g -jar "$APKTOOL_JAR" d -f -r -o "$T/base" "$BASE_APK" > "$T/decode.log" 2>&1 \
-  || { log "GAGAL decode"; tail -20 "$T/decode.log" >> "$V"; exit 1; }
+  || { log "GAGAL decode"; tail -20 "$T/decode.log" >> "$V"; die "decode base gagal — cek tail"; }
 log "decode OK: $(ls -d "$T"/base/smali* | tr '\n' ' ')"
 
 # ---- [P1] buang class com/pairip (Strategi B) ----
@@ -68,7 +78,7 @@ log "        HexaApp = subclass android.app.Application yang memanggil loadLibra
 log ""
 log "== [P3] merge dex mod =="
 java -Xmx3g -jar "$APKTOOL_JAR" d -f -o "$T/mod-decode" "$MOD_APK" > "$T/mod-decode.log" 2>&1 \
-  || { log "GAGAL decode mod APK"; tail -20 "$T/mod-decode.log" >> "$V"; exit 1; }
+  || { log "GAGAL decode mod APK"; tail -20 "$T/mod-decode.log" >> "$V"; die "decode mod gagal"; }
 cp -r "$T/mod-decode/smali/." "$SM5/"
 log "class mod dimerged ke smali_classes5:"
 (cd "$T/mod-decode/smali" && find . -name "*.smali" | head -30) >> "$V"
@@ -86,7 +96,7 @@ log "alasan: launcher game EC2 = EpicConquestPlayerActivity (hasil triage manife
 log ""
 log "== [P4] patch AndroidManifest =="
 python3 scripts/patch_manifest.py "$T/base/AndroidManifest.xml" >> "$V" \
-  || { log "GAGAL patch manifest"; tail -5 "$V"; exit 1; }
+  || die "patch manifest gagal"
 log "patch manifest: android:name->HexaApp; hapus LicenseActivity; hapus CHECK_LICENSE;"
 log "               +SYSTEM_ALERT_WINDOW; +MainActivity(launcher, label Hexa Mods); +service Launcher"
 
@@ -106,7 +116,7 @@ log "libhexamods.so disisipkan di lib/arm64-v8a/"
 log ""
 log "== [P6] apktool build =="
 java -Xmx3g -jar "$APKTOOL_JAR" b -f --use-aapt2 -o "$T/base-unsigned.apk" "$T/base" > "$T/build.log" 2>&1 \
-  || { log "GAGAL apktool build"; tail -30 "$T/build.log" >> "$V"; exit 1; }
+  || { log "GAGAL apktool build"; tail -30 "$T/build.log" >> "$V"; die "apktool build gagal"; }
 log "build OK: $(ls -la "$T/base-unsigned.apk" | awk '{print $5}') bytes"
 
 # ---- [P7] STORED libs + arsc, zipalign, sign ----
@@ -114,16 +124,16 @@ log ""
 log "== [P7] repack stored-libs + zipalign + apksigner =="
 python3 scripts/repack_libs.py "$T/base-unsigned.apk" "$T/base-stored.apk" >> "$V"
 "${BT}zipalign" -f -p 4 "$T/base-stored.apk" "$T/base-aligned.apk" >> "$V" 2>&1 \
-  || { log "GAGAL zipalign"; exit 1; }
+  || die "zipalign gagal"
 keytool -genkeypair -v -keystore "$T/hexa.jks" -alias hexa \
   -keyalg RSA -keysize 2048 -validity 10000 \
   -storepass hexamods123 -keypass hexamods123 \
   -dname "CN=Hexa Mods, OU=Hexa, O=Hexa, L=Indramayu, ST=Jawa Barat, C=ID" > /dev/null 2>&1
 "${BT}apksigner" sign --ks "$T/hexa.jks" --ks-pass pass:hexamods123 \
   --key-pass pass:hexamods123 --out dist/hexamods-test.apk "$T/base-aligned.apk" >> "$V" 2>&1 \
-  || { log "GAGAL apksigner"; exit 1; }
+  || die "apksigner sign gagal"
 "${BT}apksigner" verify --print-certs dist/hexamods-test.apk >> "$V" 2>&1 \
-  || { log "GAGAL apksigner verify"; exit 1; }
+  || die "apksigner verify (pasca-sign) gagal"
 log "signed: dist/hexamods-test.apk"
 
 # ---- dump manifest final ----
@@ -195,7 +205,8 @@ grep -E "HexaApp|com.android.support" "$T/manifest-final.xml" | head -12 >> "$V"
 log ""
 if [ "$FAIL" -eq 0 ]; then
   log "=== GATE STATIS: 7/7 LULUS ==="
+  ann notice "harden_pass" "GATE STATIS 7/7 LULUS. Ringkasan: $(tail -c 1800 "$V")"
 else
   log "=== GATE STATIS: GAGAL — job di-fail ==="
-  exit 1
+  die "gate statis gagal (FAIL=1)"
 fi
