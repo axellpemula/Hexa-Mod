@@ -1,8 +1,8 @@
-=== HEXA MODS HARDEN — 2026-12-26T04:32:21Z ===
+=== HEXA MODS HARDEN — 2026-12-26T04:37:30Z ===
 BASE_APK=work/Epic.Conquest.2_3.2.3.apk
 b4cb214e1f86c99ec95a321e7a6586a4bf897acbb99698a3ad587adb97178303  work/Epic.Conquest.2_3.2.3.apk
 MOD_APK=dist/app-release.apk
-ac4fd7f6844ef4eb066b056710dc3d743829667430d4e3379d5db14eb43de739  dist/app-release.apk
+4b39cf10dcf22ab4472e85867ba59303022c1cf058ea063461b9a1e061c98ece  dist/app-release.apk
 LAUNCHER_ACTIVITY=com.gacogames.ec2bridge.EpicConquestPlayerActivity
 
 == [P0] apktool decode (FULL — manifest harus teks) ==
@@ -85,9 +85,9 @@ bisect badging base-unsigned = OK
 bisect badging base-stored = OK
 bisect badging base-aligned = OK
 V3.0 Signer: certificate DN: CN=Hexa Mods, OU=Hexa, O=Hexa, L=Indramayu, ST=Jawa Barat, C=ID
-V3.0 Signer: certificate SHA-256 digest: ff0eb67e404c18c8468adae2eb835c9a0857cb5ffdba13c401bbd14c457e9bd9
-V3.0 Signer: certificate SHA-1 digest: b730fc9247ea900e6705c3f759a3973f209fb483
-V3.0 Signer: certificate MD5 digest: ab3b59f5f811a7b15217a70c5624de76
+V3.0 Signer: certificate SHA-256 digest: 8944bd7319feb6aa9f2b1122e9108b0d366ae165a86ed414ccdb961eaac9e3ee
+V3.0 Signer: certificate SHA-1 digest: 4f2b12d8aede63735552a84b4703fb38fc7e71f5
+V3.0 Signer: certificate MD5 digest: 44ea88f2890d537f1cf10abeb04d0f2b
 signed: dist/hexamods-test.apk
 
 === GATE STATIS (7 cek wajib) ===
