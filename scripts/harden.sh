@@ -43,11 +43,13 @@ log ""
 # ---- rollback artifact: salinan base ori (belum dipatch) ----
 cp "$BASE_APK" dist/rollback-1-base-original.apk
 
-# ---- [P0] decode base (smali + manifest; resource tetap mentah) ----
-log "== [P0] apktool decode (d -r) =="
-java -Xmx3g -jar "$APKTOOL_JAR" d -f -r -o "$T/base" "$BASE_APK" > "$T/decode.log" 2>&1 \
+# ---- [P0] decode base FULL (smali + manifest TEKS + res; lib/.so tetap mentah) ----
+log "== [P0] apktool decode (FULL — manifest harus teks) =="
+java -Xmx3g -jar "$APKTOOL_JAR" d -f -o "$T/base" "$BASE_APK" > "$T/decode.log" 2>&1 \
   || { log "GAGAL decode"; tail -20 "$T/decode.log" >> "$V"; die "decode base gagal — cek tail"; }
 log "decode OK: $(ls -d "$T"/base/smali* | tr '\n' ' ')"
+head -c 5 "$T/base/AndroidManifest.xml" | grep -q "<?xml" \
+  || die "AndroidManifest.xml hasil decode BUKAN teks — decode tidak lengkap"
 
 # ---- [P1] buang class com/pairip (Strategi B) ----
 log ""
@@ -97,6 +99,7 @@ log ""
 log "== [P4] patch AndroidManifest =="
 python3 scripts/patch_manifest.py "$T/base/AndroidManifest.xml" >> "$V" 2>&1 \
   || die "patch manifest gagal"
+cp "$T/base/AndroidManifest.xml" "$T/manifest-patched.xml"
 log "patch manifest: android:name->HexaApp; hapus LicenseActivity; hapus CHECK_LICENSE;"
 log "               +SYSTEM_ALERT_WINDOW; +MainActivity(launcher, label Hexa Mods); +service Launcher"
 
@@ -119,12 +122,17 @@ java -Xmx3g -jar "$APKTOOL_JAR" b -f --use-aapt1 -o "$T/base-unsigned.apk" "$T/b
   || { log "GAGAL apktool build"; tail -30 "$T/build.log" >> "$V"; die "apktool build gagal"; }
 log "build OK: $(ls -la "$T/base-unsigned.apk" | awk '{print $5}') bytes"
 
+# bisect manifest: badging pada tiap tahap pipeline (pinpoint korupsi bila ada)
+BIS() { "${BT}aapt2" dump badging "$1" >/dev/null 2>>"$V" && log "bisect badging $2 = OK" || log "bisect badging $2 = GAGAL"; }
+BIS "$T/base-unsigned.apk" "base-unsigned"
 # ---- [P7] STORED libs + arsc, zipalign, sign ----
 log ""
 log "== [P7] repack stored-libs + zipalign + apksigner =="
 python3 scripts/repack_libs.py "$T/base-unsigned.apk" "$T/base-stored.apk" >> "$V"
+BIS "$T/base-stored.apk" "base-stored"
 "${BT}zipalign" -f -p 4 "$T/base-stored.apk" "$T/base-aligned.apk" >> "$V" 2>&1 \
   || die "zipalign gagal"
+BIS "$T/base-aligned.apk" "base-aligned"
 keytool -genkeypair -v -keystore "$T/hexa.jks" -alias hexa \
   -keyalg RSA -keysize 2048 -validity 10000 \
   -storepass hexamods123 -keypass hexamods123 \

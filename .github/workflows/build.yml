@@ -190,7 +190,7 @@ jobs:
           BR="${{ github.ref_name }}"
           mkdir -p docs/harden
           if [ -f work/harden/verify.log ]; then cp work/harden/verify.log docs/harden/verify.log; fi
-          for f in decode.log mod-decode.log build.log manifest-final.xml; do
+          for f in decode.log mod-decode.log build.log manifest-final.xml manifest-patched.xml; do
             if [ -f "work/harden/$f" ]; then cp "work/harden/$f" "docs/harden/$f"; fi
           done
           echo "::notice title=evidence_diag::$(

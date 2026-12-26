@@ -43,6 +43,6 @@ Alasan (berbasis bukti di atas, bukan asumsi):
 | 5 | Patch smali mod | `MainActivity.smali`: const-string `com.unity3d.player.UnityPlayerActivity` → `com.gacogames.ec2bridge.EpicConquestPlayerActivity` |
 | 6 | Manifest | `android:name` → `com.android.support.HexaApp`; hapus activity pairip; hapus `CHECK_LICENSE`; tambah `SYSTEM_ALERT_WINDOW`, `<activity com.android.support.MainActivity>` (launcher kedua, label "Hexa Mods"), `<service com.android.support.Launcher>` |
 | 7 | Lib | hapus `libpairipcore.so` (tidak ada — diverifikasi); tambah `lib/arm64-v8a/libhexamods.so`; semua `lib/**/*.so` + `resources.arsc` disimpan uncompressed (extractNativeLibs=false default targetSdk 37) + `zipalign -p 4` |
-| 8 | Rebuild | apktool b (resource `-r` tetap mentah, tidak di-reencode) → zipalign → apksigner (keystore CI) |
+| 8 | Rebuild | apktool b (decode & build FULL — manifest teks di-reencode; lib/.so tetap mentah) → repack STORED (.so/arsc) → zipalign → apksigner (keystore CI) |
 
 GATE 1: LULUS — strategi + alasan + daftar file terdokumentasi di atas.

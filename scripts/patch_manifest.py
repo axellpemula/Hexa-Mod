@@ -12,10 +12,19 @@ import sys, re, traceback
 
 path = sys.argv[1]
 try:
-    xml = open(path, encoding="utf-8", errors="replace").read()
+    # STRICT: manifest decode apktool wajib teks. Baca errors="strict" — bila ternyata
+    # biner (mis. apktool -r menyalin manifest mentah), gagal KERAS, jangan mangling.
+    xml = open(path, encoding="utf-8", errors="strict").read()
+except UnicodeDecodeError as e:
+    print(f"[manifest] FATAL: {path} BUKAN TEKS UTF-8 (kemungkinan binary AXML): {e}")
+    print("[manifest] decode apktool harus FULL (tanpa -r) agar manifest berupa teks")
+    sys.exit(1)
 except OSError as e:
     print(f"[manifest] GAGAL baca {path}: {e}")
     traceback.print_exc()
+    sys.exit(1)
+if not xml.lstrip().startswith("<?xml"):
+    print("[manifest] FATAL: file tidak diawali <?xml — bukan manifest teks hasil decode")
     sys.exit(1)
 
 # 1. application android:name -> HexaApp
@@ -78,6 +87,16 @@ residual = re.findall(r"com\.pairip", xml)
 print(f"[manifest] sisa 'com.pairip' di manifest: {len(residual)}")
 if residual:
     print("[manifest] GAGAL: masih ada referensi pairip")
+    sys.exit(1)
+
+# validasi well-formed sebelum ditulis (fail-fast sebelum build mahal)
+import xml.etree.ElementTree as ET
+try:
+    root = ET.fromstring(xml)
+    n_app = len(root.findall("application"))
+    print(f"[manifest] validasi XML OK (root={root.tag}, <application>={n_app})")
+except ET.ParseError as e:
+    print(f"[manifest] GAGAL: hasil patch bukan XML well-formed: {e}")
     sys.exit(1)
 
 try:
