@@ -151,7 +151,7 @@ public class Menu {
         mExpanded.setPadding(dp(12), dp(8), dp(12), dp(10));
         mExpanded.setLayoutParams(new LinearLayout.LayoutParams(dp(MENU_WIDTH), WRAP_CONTENT));
         GradientDrawable gdMenuBody = new GradientDrawable();
-        gdMenuBody.setCornerRadius(dp(MENU_CORNER)); // radius 24dp
+        gdMenuBody.setCornerRadius(dpf(MENU_CORNER)); // radius 24dp
         gdMenuBody.setColor(MENU_BG_COLOR);           // #12141A @ 92%
         gdMenuBody.setStroke(dp(1), CARD_BORDER);     // #2A2F3A @ 40%
         mExpanded.setBackground(gdMenuBody);
@@ -416,7 +416,7 @@ public class Menu {
         lp.setMargins(dp(6), dp(CARD_SPACING / 2), dp(6), dp(CARD_SPACING / 2));
         card.setLayoutParams(lp);
         GradientDrawable gd = new GradientDrawable();
-        gd.setCornerRadius(dp(CARD_CORNER));
+        gd.setCornerRadius(dpf(CARD_CORNER));
         gd.setColor(CARD_COLOR);
         gd.setStroke(dp(1), CARD_BORDER);
         card.setBackground(gd);
@@ -1176,6 +1176,11 @@ public class Menu {
 
     private int dp(int i) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, (float) i, getContext.getResources().getDisplayMetrics());
+    }
+
+    // versi float untuk radius token (24f / 999f)
+    private int dpf(float f) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, f, getContext.getResources().getDisplayMetrics());
     }
 
     public void setVisibility(int view) {
