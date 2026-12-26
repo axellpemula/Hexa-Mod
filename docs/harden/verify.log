@@ -1,8 +1,8 @@
-=== HEXA MODS HARDEN — 2026-12-26T04:32:21Z ===
+=== HEXA MODS HARDEN — 2026-12-26T04:37:39Z ===
 BASE_APK=work/Epic.Conquest.2_3.2.3.apk
 b4cb214e1f86c99ec95a321e7a6586a4bf897acbb99698a3ad587adb97178303  work/Epic.Conquest.2_3.2.3.apk
 MOD_APK=dist/app-release.apk
-ac4fd7f6844ef4eb066b056710dc3d743829667430d4e3379d5db14eb43de739  dist/app-release.apk
+d5b3a5c4d5b851af7c50c066bc7a825c9714e32d34abc868bf932eaae43f234e  dist/app-release.apk
 LAUNCHER_ACTIVITY=com.gacogames.ec2bridge.EpicConquestPlayerActivity
 
 == [P0] apktool decode (FULL — manifest harus teks) ==
@@ -23,36 +23,36 @@ alasan: game tidak punya custom Application (satu-satunya subclass Application =
 
 == [P3] merge dex mod ==
 class mod dimerged ke smali_classes5:
-./com/android/support/Menu$8.smali
-./com/android/support/R$drawable.smali
-./com/android/support/Menu$9.smali
-./com/android/support/R.smali
-./com/android/support/Menu$19.smali
-./com/android/support/Launcher.smali
-./com/android/support/BuildConfig.smali
-./com/android/support/Menu$5.smali
-./com/android/support/R$style.smali
-./com/android/support/Menu$18.smali
-./com/android/support/Menu$17$1.smali
-./com/android/support/Menu.smali
-./com/android/support/R$string.smali
-./com/android/support/R$color.smali
-./com/android/support/R$layout.smali
-./com/android/support/Menu$16$1.smali
+./com/android/support/Menu$17$2.smali
+./com/android/support/Menu$17.smali
 ./com/android/support/R$mipmap.smali
 ./com/android/support/Menu$6.smali
-./com/android/support/Menu$20.smali
+./com/android/support/Menu$10.smali
 ./com/android/support/Menu$14.smali
-./com/android/support/Menu$1.smali
-./com/android/support/CrashHandler.smali
-./com/android/support/Main.smali
-./com/android/support/Menu$7.smali
+./com/android/support/Menu$15.smali
+./com/android/support/BuildConfig.smali
+./com/android/support/Menu$17$1.smali
 ./com/android/support/Menu$4.smali
-./com/android/support/CrashHandler$1.smali
-./com/android/support/Menu$16$3.smali
-./com/android/support/Menu$12.smali
-./com/android/support/Preferences.smali
+./com/android/support/R$string.smali
+./com/android/support/CrashHandler.smali
+./com/android/support/Launcher$1.smali
+./com/android/support/Menu$16.smali
+./com/android/support/R$drawable.smali
+./com/android/support/Menu$3.smali
+./com/android/support/Menu$8.smali
 ./com/android/support/MainActivity.smali
+./com/android/support/R.smali
+./com/android/support/Menu.smali
+./com/android/support/Menu$2.smali
+./com/android/support/R$layout.smali
+./com/android/support/Menu$9.smali
+./com/android/support/Menu$17$3.smali
+./com/android/support/Menu$19.smali
+./com/android/support/Preferences.smali
+./com/android/support/Main.smali
+./com/android/support/CrashHandler$1.smali
+./com/android/support/Menu$16$2.smali
+./com/android/support/Menu$20.smali
 
 == [P3b] patch MainActivity.GameActivity const-string ==
 hex asli: const-string 'com.unity3d.player.UnityPlayerActivity' (1 baris)
@@ -77,7 +77,7 @@ a934a5c4c37112c068abf6ad1a3cfee92a69dc9fb908028570e93845e803dd09  work/harden/ba
 libhexamods.so disisipkan di lib/arm64-v8a/
 
 == [P6] apktool build ==
-build OK: 215297156 bytes
+build OK: 215297209 bytes
 bisect badging base-unsigned = OK
 
 == [P7] repack stored-libs + zipalign + apksigner ==
@@ -85,9 +85,9 @@ bisect badging base-unsigned = OK
 bisect badging base-stored = OK
 bisect badging base-aligned = OK
 V3.0 Signer: certificate DN: CN=Hexa Mods, OU=Hexa, O=Hexa, L=Indramayu, ST=Jawa Barat, C=ID
-V3.0 Signer: certificate SHA-256 digest: ff0eb67e404c18c8468adae2eb835c9a0857cb5ffdba13c401bbd14c457e9bd9
-V3.0 Signer: certificate SHA-1 digest: b730fc9247ea900e6705c3f759a3973f209fb483
-V3.0 Signer: certificate MD5 digest: ab3b59f5f811a7b15217a70c5624de76
+V3.0 Signer: certificate SHA-256 digest: 7c6e6ee902b61b1b729617a4805867b360ccc0b123e2867f9abfc0f2a4d29e3a
+V3.0 Signer: certificate SHA-1 digest: 028b0967569a7e728371f6fad607dbbbc54efed1
+V3.0 Signer: certificate MD5 digest: 2cad794165bd19d39ffbf4b2531f4e3f
 signed: dist/hexamods-test.apk
 
 === GATE STATIS (7 cek wajib) ===
