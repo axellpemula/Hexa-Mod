@@ -57,7 +57,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17 (build-tools: zipalign/apksigner)
+      - name: Set up JDK 17 (build-tools zipalign and apksigner)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
