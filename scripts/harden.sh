@@ -115,7 +115,7 @@ log "libhexamods.so disisipkan di lib/arm64-v8a/"
 # ---- [P6] rebuild ----
 log ""
 log "== [P6] apktool build =="
-java -Xmx3g -jar "$APKTOOL_JAR" b -f --use-aapt2 -o "$T/base-unsigned.apk" "$T/base" > "$T/build.log" 2>&1 \
+java -Xmx3g -jar "$APKTOOL_JAR" b -f --use-aapt1 -o "$T/base-unsigned.apk" "$T/base" > "$T/build.log" 2>&1 \
   || { log "GAGAL apktool build"; tail -30 "$T/build.log" >> "$V"; die "apktool build gagal"; }
 log "build OK: $(ls -la "$T/base-unsigned.apk" | awk '{print $5}') bytes"
 
@@ -170,6 +170,22 @@ log "manifest-final.xml: $(wc -c < "$T/manifest-final.xml" 2>/dev/null) bytes (d
 N3=$(grep -c "com.pairip" "$T/manifest-final.xml" || true)
 log "G3 manifest final com.pairip = $N3 (wajib 0)"
 [ "$N3" -eq 0 ] || FAIL=1
+
+# G3b (proxy instalabilitas): manifest final HARUS parseable parser keluarga ART (aapt + aapt2)
+if "${BT}aapt2" dump badging dist/hexamods-test.apk > "$T/badging-aapt2.txt" 2>>"$V"; then
+  log "G3b aapt2 dump badging = LULUS ($(head -1 "$T/badging-aapt2.txt" | cut -c1-100))"
+else
+  log "G3b aapt2 dump badging = GAGAL — manifest mungkin korup"; FAIL=1
+fi
+if "${BT}aapt" dump badging dist/hexamods-test.apk > "$T/badging-aapt.txt" 2>>"$V"; then
+  log "G3b aapt dump badging = LULUS ($(head -1 "$T/badging-aapt.txt" | cut -c1-100))"
+else
+  log "G3b aapt dump badging = GAGAL — manifest mungkin korup"; FAIL=1
+fi
+# baseline: aapt2 pada manifest BASE ori (referensi parser thd APK Play)
+"${BT}aapt2" dump badging "$BASE_APK" > "$T/badging-base.txt" 2>>"$V" \
+  && log "baseline aapt2 badging BASE ori = LULUS" \
+  || log "baseline aapt2 badging BASE ori = GAGAL (informasi)"
 
 # G4: libhexamods.so di lib/arm64-v8a
 N4=$(unzip -l dist/hexamods-test.apk | grep -c "lib/arm64-v8a/libhexamods.so" || true)
