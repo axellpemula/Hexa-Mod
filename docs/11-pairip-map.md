@@ -1,6 +1,6 @@
 # 11 — PAIRIP MAP (GATE 0)
 
-Dibuat otomatis oleh CI (job triage) 2026-12-26T04:29:52Z.
+Dibuat otomatis oleh CI (job triage) 2026-12-26T04:36:02Z.
 
 ## 0. Base APK
 
@@ -200,10 +200,16 @@ Pola per instruksi (distribusi):
 const-string di kelas pairip (kandidat hash/config):
 
 ```
-32:    const-string v0, "com.android.vending.licensing.ILicenseV2ResultListener"
-116:    const-string v0, "com.android.vending.licensing.ILicenseV2ResultListener"
+67:    const-string v1, "CHECK_REQUIRED"
+78:    const-string v1, "FULL_CHECK_OK"
+89:    const-string v1, "LOCAL_CHECK_OK"
+100:    const-string v1, "LOCAL_CHECK_REPORTED"
+111:    const-string v1, "REPEATED_CHECK_REQUIRED"
 55:    const-string v1, "PAYWALL"
 66:    const-string v1, "ERROR_DIALOG"
+54:    const-string v1, "UNKNOWN"
+65:    const-string v1, "UNDER_TRIAL"
+76:    const-string v1, "NOT_UNDER_TRIAL"
 27:    const-string v0, "UTF-8"
 101:    const-string v1, "Invalid response"
 126:    const-string v0, "LICENSE_DATA"
@@ -230,16 +236,10 @@ const-string di kelas pairip (kandidat hash/config):
 594:    const-string p2, "Could not parse returned signature."
 606:    const-string p2, "Could not sign data with the public key"
 618:    const-string p3, "Could not find %s algorithm on the device"
-67:    const-string v1, "CHECK_REQUIRED"
-78:    const-string v1, "FULL_CHECK_OK"
-89:    const-string v1, "LOCAL_CHECK_OK"
-100:    const-string v1, "LOCAL_CHECK_REPORTED"
-111:    const-string v1, "REPEATED_CHECK_REQUIRED"
-51:    const-string p1, "Time to retry must be positive."
-61:    const-string p1, "Duration to retry must be positive."
-86:    const-string v1, "Something went wrong"
-93:    const-string v1, "Check that Google Play is enabled on your device and that you\'re using an up-to-date version before opening the app. If the problem persists try reinstalling the app."
-100:    const-string v1, "Close"
+36:    const-string p1, "Delete is not supported "
+57:    const-string p1, "GetType is not supported "
+80:    const-string p1, "Insert is not supported "
+124:    const-string p1, "Query is not supported "
 ```
 
 ## 6. Titik injeksi mod (rencana; base APK = APK ori tanpa mod)
