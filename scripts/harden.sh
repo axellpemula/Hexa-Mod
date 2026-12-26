@@ -61,7 +61,7 @@ log "tersisa setelah hapus: $(find "$T/base" -path "*/com/pairip*" | wc -l)"
 # strip sisa referensi (ekspektasi 0 — dipangkas tetap sebagai jaga-jaga)
 log ""
 log "== [P1b] strip referensi pairip di smali game =="
-python3 scripts/strip_pairip_refs.py "$T/base" >> "$V"
+python3 scripts/strip_pairip_refs.py "$T/base" >> "$V" 2>&1
 
 # ---- [P2] HexaApp smali (host injeksi loadLibrary, subclass Application) ----
 log ""
@@ -95,7 +95,7 @@ log "alasan: launcher game EC2 = EpicConquestPlayerActivity (hasil triage manife
 # ---- [P4] manifest ----
 log ""
 log "== [P4] patch AndroidManifest =="
-python3 scripts/patch_manifest.py "$T/base/AndroidManifest.xml" >> "$V" \
+python3 scripts/patch_manifest.py "$T/base/AndroidManifest.xml" >> "$V" 2>&1 \
   || die "patch manifest gagal"
 log "patch manifest: android:name->HexaApp; hapus LicenseActivity; hapus CHECK_LICENSE;"
 log "               +SYSTEM_ALERT_WINDOW; +MainActivity(launcher, label Hexa Mods); +service Launcher"

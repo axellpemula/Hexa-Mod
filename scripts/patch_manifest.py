@@ -8,10 +8,15 @@
    + service com.android.support.Launcher
 6. assert: tidak ada 'com.pairip' tersisa
 """
-import sys, re
+import sys, re, traceback
 
 path = sys.argv[1]
-xml = open(path, encoding="utf-8").read()
+try:
+    xml = open(path, encoding="utf-8", errors="replace").read()
+except OSError as e:
+    print(f"[manifest] GAGAL baca {path}: {e}")
+    traceback.print_exc()
+    sys.exit(1)
 
 # 1. application android:name -> HexaApp
 new_xml, n1 = re.subn(
@@ -19,9 +24,13 @@ new_xml, n1 = re.subn(
     r"\1com.android.support.HexaApp\2",
     xml, flags=re.S)
 if n1 == 0:
-    new_xml, n1 = re.subn(r"(<application\b)",
-                          r'\1\n        android:name="com.android.support.HexaApp"',
-                          xml, count=1, flags=re.S)
+    if re.search(r"<application\b[^>]*?android:name=", xml, flags=re.S):
+        print("[manifest] PERINGATAN: application punya android:name tapi bukan com.pairip — tidak diubah")
+    else:
+        new_xml, n1 = re.subn(r"(<application\b)",
+                              r'\1\n        android:name="com.android.support.HexaApp"',
+                              xml, count=1, flags=re.S)
+        print(f"[manifest] android:name disisipkan ke <application> ({n1})")
 print(f"[manifest] application android:name -> HexaApp (replace={n1})")
 xml = new_xml
 
@@ -71,5 +80,10 @@ if residual:
     print("[manifest] GAGAL: masih ada referensi pairip")
     sys.exit(1)
 
-open(path, "w", encoding="utf-8").write(xml)
+try:
+    open(path, "w", encoding="utf-8").write(xml)
+except OSError as e:
+    print(f"[manifest] GAGAL tulis {path}: {e}")
+    traceback.print_exc()
+    sys.exit(1)
 print("[manifest] OK — manifest dipatch")
