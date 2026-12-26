@@ -159,23 +159,35 @@ jobs:
         run: bash scripts/harden.sh
 
       - name: Upload hexamods-test.apk + verify.log + rollback
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: hexamods-test
           path: |
             dist/hexamods-test.apk
             dist/rollback-1-base-original.apk
-            work/harden/verify.log
-            work/harden/manifest-final.xml
+            work/harden/
+            !work/harden/**/*.jar
+            !work/harden/base/**
+            !work/harden/final-decode/**
+            !work/harden/mod-decode/**
+            !work/harden/mod-smali/**
+            !work/harden/mod-dex/**
+            !work/harden/mod-lib/**
+            !work/harden/final-lib/**
+            !work/harden/orig-lib/**
+            !work/harden/*.apk
 
       - name: Commit verify evidence [skip ci]
-        if: github.event_name != 'pull_request'
+        if: always()
         run: |
           git config user.name "hexa-ci-bot"
           git config user.email "hexa-ci-bot@users.noreply.github.com"
           mkdir -p docs/harden
-          cp work/harden/verify.log docs/harden/verify.log
-          cp work/harden/manifest-final.xml docs/harden/manifest-final.xml
+          if [ -f work/harden/verify.log ]; then cp work/harden/verify.log docs/harden/verify.log; fi
+          for f in decode.log mod-decode.log build.log manifest-final.xml; do
+            if [ -f "work/harden/$f" ]; then cp "work/harden/$f" "docs/harden/$f"; fi
+          done
           git add docs/harden/
           if git diff --cached --quiet; then
             echo "Tidak ada perubahan evidence"

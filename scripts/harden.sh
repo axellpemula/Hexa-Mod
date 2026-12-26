@@ -35,7 +35,7 @@ cp "$BASE_APK" dist/rollback-1-base-original.apk
 
 # ---- [P0] decode base (smali + manifest; resource tetap mentah) ----
 log "== [P0] apktool decode (d -r) =="
-java -jar "$APKTOOL_JAR" d -f -r -o "$T/base" "$BASE_APK" > "$T/decode.log" 2>&1 \
+java -Xmx3g -jar "$APKTOOL_JAR" d -f -r -o "$T/base" "$BASE_APK" > "$T/decode.log" 2>&1 \
   || { log "GAGAL decode"; tail -20 "$T/decode.log" >> "$V"; exit 1; }
 log "decode OK: $(ls -d "$T"/base/smali* | tr '\n' ' ')"
 
@@ -67,7 +67,7 @@ log "        HexaApp = subclass android.app.Application yang memanggil loadLibra
 # ---- [P3] merge dex mod (apktool decode mod APK -> salin smali ke smali_classes5) ----
 log ""
 log "== [P3] merge dex mod =="
-java -jar "$APKTOOL_JAR" d -f -o "$T/mod-decode" "$MOD_APK" > "$T/mod-decode.log" 2>&1 \
+java -Xmx3g -jar "$APKTOOL_JAR" d -f -o "$T/mod-decode" "$MOD_APK" > "$T/mod-decode.log" 2>&1 \
   || { log "GAGAL decode mod APK"; tail -20 "$T/mod-decode.log" >> "$V"; exit 1; }
 cp -r "$T/mod-decode/smali/." "$SM5/"
 log "class mod dimerged ke smali_classes5:"
@@ -105,7 +105,7 @@ log "libhexamods.so disisipkan di lib/arm64-v8a/"
 # ---- [P6] rebuild ----
 log ""
 log "== [P6] apktool build =="
-java -jar "$APKTOOL_JAR" b -f --use-aapt2 -o "$T/base-unsigned.apk" "$T/base" > "$T/build.log" 2>&1 \
+java -Xmx3g -jar "$APKTOOL_JAR" b -f --use-aapt2 -o "$T/base-unsigned.apk" "$T/base" > "$T/build.log" 2>&1 \
   || { log "GAGAL apktool build"; tail -30 "$T/build.log" >> "$V"; exit 1; }
 log "build OK: $(ls -la "$T/base-unsigned.apk" | awk '{print $5}') bytes"
 
@@ -146,7 +146,7 @@ log "G2 manifest dump com.pairip = $N2 (wajib 0)"
 
 # G3: baksmali final APK + rg com/pairip = kosong
 rm -rf "$T/final-decode"
-java -jar "$APKTOOL_JAR" d -f -r -o "$T/final-decode" dist/hexamods-test.apk > /dev/null 2>&1 \
+java -Xmx3g -jar "$APKTOOL_JAR" d -f -r -o "$T/final-decode" dist/hexamods-test.apk > /dev/null 2>&1 \
   || { log "G3 decode final gagal"; FAIL=1; }
 N3=$(grep -rE "com[./]pairip" --include="*.smali" "$T/final-decode" 2>/dev/null | wc -l)
 log "G3 smali final com/pairip = $N3 (wajib 0)"
