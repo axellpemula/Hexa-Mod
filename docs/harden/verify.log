@@ -1,0 +1,128 @@
+=== HEXA MODS HARDEN — 2026-12-26T04:19:43Z ===
+BASE_APK=work/Epic.Conquest.2_3.2.3.apk
+b4cb214e1f86c99ec95a321e7a6586a4bf897acbb99698a3ad587adb97178303  work/Epic.Conquest.2_3.2.3.apk
+MOD_APK=dist/app-release.apk
+b17eecc1e5d45163ec0513c1c6f64795e535ddf8ba615c47cf75132765f8d896  dist/app-release.apk
+LAUNCHER_ACTIVITY=com.gacogames.ec2bridge.EpicConquestPlayerActivity
+
+== [P0] apktool decode (d -r) ==
+decode OK: work/harden/base/smali work/harden/base/smali_classes2 work/harden/base/smali_classes3 work/harden/base/smali_classes4 
+
+== [P1] hapus smali com/pairip ==
+file smali com/pairip ditemukan: 48
+tersisa setelah hapus: 0
+
+== [P1b] strip referensi pairip di smali game ==
+[strip] TOTAL: 0 baris di 0 file
+
+== [P2] injeksi HexaApp (loadLibrary hexamods di attachBaseContext) ==
+smali ditambahkan: smali_classes5/com/android/support/HexaApp.smali
+hex asli: <tidak ada — kelas baru>; hex pengganti: smali baru (lihat scripts/HexaApp.smali)
+alasan: game tidak punya custom Application (satu-satunya subclass Application = pairip);
+        HexaApp = subclass android.app.Application yang memanggil loadLibrary + auto-start service
+
+== [P3] merge dex mod ==
+class mod dimerged ke smali_classes5:
+./com/android/support/Menu$8.smali
+./com/android/support/R$drawable.smali
+./com/android/support/Menu$9.smali
+./com/android/support/R.smali
+./com/android/support/Menu$19.smali
+./com/android/support/Launcher.smali
+./com/android/support/BuildConfig.smali
+./com/android/support/Menu$5.smali
+./com/android/support/R$style.smali
+./com/android/support/Menu$18.smali
+./com/android/support/Menu$17$1.smali
+./com/android/support/Menu.smali
+./com/android/support/R$string.smali
+./com/android/support/R$color.smali
+./com/android/support/R$layout.smali
+./com/android/support/Menu$16$1.smali
+./com/android/support/R$mipmap.smali
+./com/android/support/Menu$6.smali
+./com/android/support/Menu$20.smali
+./com/android/support/Menu$14.smali
+./com/android/support/Menu$1.smali
+./com/android/support/CrashHandler.smali
+./com/android/support/Main.smali
+./com/android/support/Menu$7.smali
+./com/android/support/Menu$4.smali
+./com/android/support/CrashHandler$1.smali
+./com/android/support/Menu$16$3.smali
+./com/android/support/Menu$12.smali
+./com/android/support/Preferences.smali
+./com/android/support/MainActivity.smali
+
+== [P3b] patch MainActivity.GameActivity const-string ==
+hex asli: const-string 'com.unity3d.player.UnityPlayerActivity' (1 baris)
+hex pengganti: const-string 'com.gacogames.ec2bridge.EpicConquestPlayerActivity'
+alasan: launcher game EC2 = EpicConquestPlayerActivity (hasil triage manifest), bukan UnityPlayerActivity
+
+== [P4] patch AndroidManifest ==
+[manifest] android:name disisipkan ke <application> (0)
+[manifest] application android:name -> HexaApp (replace=0)
+[manifest] pairip activity dihapus (selfclosing=0, block=0)
+[manifest] CHECK_LICENSE permission dihapus (0)
+[manifest] SYSTEM_ALERT_WINDOW ditambahkan (0)
+[manifest] MainActivity + service Launcher ditambahkan (0)
+[manifest] sisa 'com.pairip' di manifest: 0
+[manifest] OK — manifest dipatch
+patch manifest: android:name->HexaApp; hapus LicenseActivity; hapus CHECK_LICENSE;
+               +SYSTEM_ALERT_WINDOW; +MainActivity(launcher, label Hexa Mods); +service Launcher
+
+== [P5] lib arm64-v8a ==
+libpairipcore.so di base: 0 (triage: 0 — dex-only)
+a934a5c4c37112c068abf6ad1a3cfee92a69dc9fb908028570e93845e803dd09  work/harden/base/lib/arm64-v8a/libhexamods.so
+libhexamods.so disisipkan di lib/arm64-v8a/
+
+== [P6] apktool build ==
+build OK: 215229754 bytes
+
+== [P7] repack stored-libs + zipalign + apksigner ==
+[repack] entri .so/arsc yang di-STORED ulang: 8
+V3.0 Signer: certificate DN: CN=Hexa Mods, OU=Hexa, O=Hexa, L=Indramayu, ST=Jawa Barat, C=ID
+V3.0 Signer: certificate SHA-256 digest: c37eba04e2d313d0ea4202c227a3d24521534046e5e58b2cdd71e312f5103be5
+V3.0 Signer: certificate SHA-1 digest: 525f04fb7beccfc49d58bb70fdb174ee1566b3e8
+V3.0 Signer: certificate MD5 digest: b12fe5cbee32ef63a017962602e18156
+WARNING: META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+signed: dist/hexamods-test.apk
+
+=== GATE STATIS (7 cek wajib) ===
+G1 unzip|grep pairip = 0 (wajib 0)
+G2 smali final com/pairip = 0 (wajib 0)
+12-26 04:21:06.393  2880  2880 W ResourceType: Bad XML block: no root element node found
+
+dist/hexamods-test.apk: error: failed to parse binary AndroidManifest.xml: failed to initialize ResXMLTree.
+12-26 04:21:06.411  2882  2882 W ResourceType: Bad XML block: no root element node found
+
+dist/hexamods-test.apk: error: failed to parse binary AndroidManifest.xml: failed to initialize ResXMLTree.
+12-26 04:21:06.551  2883  2883 W ResourceType: Bad XML block: no root element node found
+
+ERROR: Resource AndroidManifest.xml is corrupt
+(aapt dump xmltree gagal — manifest-final.xml dari decode apktool, teks)
+manifest-final.xml: 39638 bytes (dump-aapt=0)
+G3 manifest final com.pairip = 0 (wajib 0)
+12-26 04:21:06.582  2895  2895 W ResourceType: Bad XML block: no root element node found
+
+dist/hexamods-test.apk: error: failed to parse binary AndroidManifest.xml: failed to initialize ResXMLTree.
+G3b aapt2 dump badging = GAGAL — manifest mungkin korup
+12-26 04:21:06.590  2898  2898 W ResourceType: Bad XML block: no root element node found
+
+ERROR: AndroidManifest.xml is corrupt
+G3b aapt dump badging = GAGAL — manifest mungkin korup
+baseline aapt2 badging BASE ori = LULUS
+G4 libhexamods.so di lib/arm64-v8a = 1 (wajib 1)
+G5 libil2cpp.so ada; sha256 final=0cfdb96da7d387c50691550e54561c33ae4cec5b448a0c041a5546d6286f629f
+   sha256 ori  =0cfdb96da7d387c50691550e54561c33ae4cec5b448a0c041a5546d6286f629f
+   status: SAMA — BENAR untuk Strategi B (native game tidak dipatch; deviasi terdokumentasi)
+G6 zipalign -c -p 4 = LULUS
+WARNING: META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+G7 apksigner verify = LULUS
+
+Komponen mod di manifest final:
+
+=== GATE STATIS: GAGAL — job di-fail ===
+gate statis gagal (FAIL=1)
