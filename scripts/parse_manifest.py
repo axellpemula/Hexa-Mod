@@ -7,13 +7,25 @@ import re, sys
 path = sys.argv[1] if len(sys.argv) > 1 else "work/triage/manifest-dump.txt"
 lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
 
-el_re = re.compile(r"^(\s*)E: ([\w.$]+) \(line=(\d+)\)")
-attr_re = re.compile(r'^\s*A: ([\w:.-]+)\(0x[0-9a-f]+\)="(.*?)"(?: \(Raw: ".*"\))?\s*$')
-attr_res_re = re.compile(r'^\s*A: ([\w:.-]+)\(0x[0-9a-f]+\)=@(0x[0-9a-f]+)\s*$')
+el_re = re.compile(r"^(\s*)E: ([\w.$-]+) \(line=(\d+)\)")
+NS = "http://schemas.android.com/apk/res/android:"
+attr_re = re.compile(r'^\s*A: (?:android:)?(?:[\w.]*?/[\w.]*:)?([\w:.-]+)\(0x[0-9a-f]+\)="(.*?)"(?: \(Raw: ".*"\))?\s*$')
+attr_res_re = re.compile(r'^\s*A: (?:android:)?(?:[\w.]*?/[\w.]*:)?([\w:.-]+)\(0x[0-9a-f]+\)=@(0x[0-9a-f]+)\s*$')
+attr_int_re = re.compile(r'^\s*A: (?:android:)?(?:[\w.]*?/[\w.]*:)?([\w:.-]+)\(0x[0-9a-f]+\)=(?:\(type \S+\))?(-?0x[0-9a-f]+|\d+)\s*$')
+
+def norm(name):
+    # aapt2 bisa mencetak URI penuh; setelah replace NS, prefix android: ikut
+    # dikonsumsi regex opsional → pastikan key selalu berprefiks android:
+    if name.startswith(NS):
+        return "android:" + name[len(NS):]
+    if ":" not in name:
+        return "android:" + name
+    return name
 
 tree = []      # flattened nodes: (depth, tag, attrs, children)
 stack = []
 for ln in lines:
+    ln = ln.replace(NS, "android:")
     m = el_re.match(ln)
     if m:
         depth = len(m.group(1)) // 2
@@ -26,13 +38,10 @@ for ln in lines:
             tree.append(node)
         stack.append((depth, node))
         continue
-    m = attr_re.match(ln)
+    m = attr_re.match(ln) or attr_res_re.match(ln) or attr_int_re.match(ln)
     if m and stack:
-        stack[-1][1]["attrs"][m.group(1)] = m.group(2)
+        stack[-1][1]["attrs"][norm(m.group(1))] = m.group(2)
         continue
-    m = attr_res_re.match(ln)
-    if m and stack:
-        stack[-1][1]["attrs"][m.group(1)] = "@" + m.group(2)
 
 def walk(nodes):
     for n in nodes:

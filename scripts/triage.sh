@@ -47,14 +47,19 @@ echo '```'
 (find "$T/native" -type f -name "*pairip*" -exec sha256sum {} \; -exec ls -la {} \;) || echo "(tidak ada lib pairip)"
 echo '```'
 echo ""
-echo "## 2. Dex: class com/pairip (apktool d -s)"
+echo "## 2. Dekode smali semua dex (apktool d -r = smali, resource mentah)"
 echo ""
 rm -rf "$T/decode"
-java -jar "$APKTOOL_JAR" d -f -s -o "$T/decode" "$BASE_APK" > "$T/apktool-decode.log" 2>&1
+java -jar "$APKTOOL_JAR" d -f -r -o "$T/decode" "$BASE_APK" > "$T/apktool-decode.log" 2>&1
 RC=$?
 if [ $RC -ne 0 ]; then
   echo "APKTOOL DECODE GAGAL (RC=$RC):"; echo '```'; tail -20 "$T/apktool-decode.log"; echo '```'; exit 1
 fi
+echo "Direktori smali:"
+echo ""
+echo '```'
+ls -d "$T"/decode/smali* | sed "s|$T/decode/||"
+echo '```'
 echo "Daftar dex:"
 echo ""
 echo '```'
@@ -67,6 +72,20 @@ echo "Jumlah file smali com/pairip: **$N_CLASSES** — daftar (relatif dari deco
 echo ""
 echo '```'
 sed "s|$T/decode/||" "$T/pairip-classes.txt" | head -100
+echo '```'
+echo ""
+echo "### Kandidat Application class asli (kelas dengan .super Landroid/app/Application;)"
+echo ""
+grep -rl "\.super Landroid/app/Application;" --include="*.smali" "$T/decode" | sort > "$T/app-subclasses.txt"
+echo '```'
+sed "s|$T/decode/||" "$T/app-subclasses.txt" | head -40
+echo '```'
+echo ""
+echo "### Referensi string license/integrity di smali non-pairip"
+echo ""
+grep -rn "CHECK_LICENSE\|licensecheck\|SignatureCheck\|LicenseClient\|verifyIntegrity" --include="*.smali" "$T/decode" | grep -v "/com/pairip/" > "$T/license-refs.txt" || true
+echo '```'
+sed "s|$T/decode/||" "$T/license-refs.txt" | head -30
 echo '```'
 echo ""
 } > docs/11-pairip-map.md
@@ -82,7 +101,7 @@ cp "$T"/pairip-smali/* docs/triage/pairip-smali/ 2>/dev/null || true
 {
 echo "### Isi kelas kunci com/pairip (potongan)"
 echo ""
-for key in Application SignatureCheck VMRunner LicenseClient LicenseCheckActivity Core; do
+for key in application__Application licensecheck SignatureCheck VMRunner LicenseClient; do
   f=$(ls "$T"/pairip-smali/*"$key"*.smali 2>/dev/null | head -1)
   if [ -n "$f" ]; then
     echo "#### $key"
@@ -173,6 +192,8 @@ echo "- [x] baseline gejala: docs/10-baseline.md"
 cp "$T/manifest-dump.txt" docs/triage/manifest-dump.txt 2>/dev/null || true
 cp "$T/pairip-classes.txt" docs/triage/pairip-classes.txt 2>/dev/null || true
 cp "$T/pairip-callsites.txt" docs/triage/pairip-callsites.txt 2>/dev/null || true
+cp "$T/app-subclasses.txt" docs/triage/app-subclasses.txt 2>/dev/null || true
+cp "$T/license-refs.txt" docs/triage/license-refs.txt 2>/dev/null || true
 cp "$T/loadlibrary-pairip.txt" docs/triage/loadlibrary-pairip.txt 2>/dev/null || true
 cp "$T/parsed.env" docs/triage/parsed.env 2>/dev/null || true
 cp "$T/native-strings.txt" docs/triage/native-strings.txt 2>/dev/null || true
