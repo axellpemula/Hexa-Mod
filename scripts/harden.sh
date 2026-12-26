@@ -136,9 +136,6 @@ keytool -genkeypair -v -keystore "$T/hexa.jks" -alias hexa \
   || die "apksigner verify (pasca-sign) gagal"
 log "signed: dist/hexamods-test.apk"
 
-# ---- dump manifest final ----
-"$BT/aapt2" dump xmltree dist/hexamods-test.apk --file AndroidManifest.xml > "$T/manifest-final.xml" 2>/dev/null || true
-
 # ================= GATE STATIS (7 cek) =================
 log ""
 log "=== GATE STATIS (7 cek wajib) ==="
@@ -149,17 +146,29 @@ N1=$(unzip -l dist/hexamods-test.apk | grep -ci pairip || true)
 log "G1 unzip|grep pairip = $N1 (wajib 0)"
 [ "$N1" -eq 0 ] || FAIL=1
 
-# G2: manifest android:name bukan com.pairip.*
-N2=$(grep -c "com.pairip" "$T/manifest-final.xml" || true)
-log "G2 manifest dump com.pairip = $N2 (wajib 0)"
-[ "$N2" -eq 0 ] || FAIL=1
-
-# G3: baksmali final APK + rg com/pairip = kosong
+# G2: baksmali final APK + rg com/pairip = kosong
 rm -rf "$T/final-decode"
 java -Xmx3g -jar "$APKTOOL_JAR" d -f -r -o "$T/final-decode" dist/hexamods-test.apk > /dev/null 2>&1 \
-  || { log "G3 decode final gagal"; FAIL=1; }
-N3=$(grep -rE "com[./]pairip" --include="*.smali" "$T/final-decode" 2>/dev/null | wc -l)
-log "G3 smali final com/pairip = $N3 (wajib 0)"
+  || { log "G2 decode final gagal"; FAIL=1; }
+N2=$(grep -rE "com[./]pairip" --include="*.smali" "$T/final-decode" 2>/dev/null | wc -l)
+log "G2 smali final com/pairip = $N2 (wajib 0)"
+[ "$N2" -eq 0 ] || FAIL=1
+
+# bukti manifest final: aapt2/aapt dump xmltree; fallback = manifest teks hasil decode G2
+MFDUMP=0
+"$BT/aapt2" dump xmltree dist/hexamods-test.apk --file AndroidManifest.xml > "$T/manifest-final.xml" 2>>"$V" && MFDUMP=1 \
+  || "$BT/aapt2" dump xmltree --file AndroidManifest.xml dist/hexamods-test.apk > "$T/manifest-final.xml" 2>>"$V" && MFDUMP=1 \
+  || "${BT}aapt" dump xmltree dist/hexamods-test.apk AndroidManifest.xml > "$T/manifest-final.xml" 2>>"$V" && MFDUMP=1 \
+  || true
+if [ ! -s "$T/manifest-final.xml" ] && [ -f "$T/final-decode/AndroidManifest.xml" ]; then
+  cp "$T/final-decode/AndroidManifest.xml" "$T/manifest-final.xml"
+  log "(aapt dump xmltree gagal — manifest-final.xml dari decode apktool, teks)"
+fi
+log "manifest-final.xml: $(wc -c < "$T/manifest-final.xml" 2>/dev/null) bytes (dump-aapt=$MFDUMP)"
+
+# G3: manifest final bebas pairip
+N3=$(grep -c "com.pairip" "$T/manifest-final.xml" || true)
+log "G3 manifest final com.pairip = $N3 (wajib 0)"
 [ "$N3" -eq 0 ] || FAIL=1
 
 # G4: libhexamods.so di lib/arm64-v8a
