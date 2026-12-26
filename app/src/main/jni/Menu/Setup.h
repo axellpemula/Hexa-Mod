@@ -111,17 +111,16 @@ void Init(JNIEnv *env, jobject thiz, jobject ctx, jobject title, jobject subtitl
     //Set sub title
     setText(env, title, OBFUSCATE("<b>Hexa Mods</b>"));
 
-    //Set sub title
-    setText(env, subtitle, OBFUSCATE("<b><marquee><p style=\"font-size:30\">"
-                                     "<p style=\"color:green;\">Hexa Official</p> | "
-                                     "Subscribe My Channel</p>"
-                                     "</marquee></b>"));
+    //Set sub title — tagline Hexa Mods
+    setText(env, subtitle, OBFUSCATE("<marquee><p style=\"font-size:30\">"
+                                     "| If you want to create a professional and modern menu"
+                                     "</p></marquee>"));
 
     //Dialog Example
     //setDialog(ctx,env,OBFUSCATE("Title"),OBFUSCATE("Message Example"));
 
     //Toast Example
-    Toast(env,ctx,OBFUSCATE("Hexa Mods"),ToastLength::LENGTH_LONG);
+    Toast(env,ctx,OBFUSCATE("Hexa Mods: Menu aktif"),ToastLength::LENGTH_LONG);
 
     initValid = true;
 }

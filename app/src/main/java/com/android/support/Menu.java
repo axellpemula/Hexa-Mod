@@ -16,6 +16,7 @@ import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -49,16 +50,8 @@ import android.widget.RelativeLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Spinner;
-import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
-
-import android.animation.ValueAnimator;
-import android.graphics.Color;
-import android.graphics.LinearGradient;
-import android.graphics.Matrix;
-import android.graphics.Shader;
-import android.view.animation.LinearInterpolator;
 
 import java.util.Arrays;
 import java.util.LinkedList;
@@ -69,37 +62,49 @@ import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 import static android.widget.RelativeLayout.ALIGN_PARENT_LEFT;
 import static android.widget.RelativeLayout.ALIGN_PARENT_RIGHT;
 
-import org.xml.sax.ErrorHandler;
-
 public class Menu {
-    //********** Here you can easly change the menu appearance **********//
+    //********** Hexa Mods theme tokens (dark glass) **********//
+    public static final String TAG = "HexaMods"; //Tag for logcat
+    public static final String TOAST_PREFIX = "Hexa Mods: ";
 
-    //region Variable
-    public static final String TAG = "Mod_Menu"; //Tag for logcat
-
-    int TEXT_COLOR = Color.parseColor("#2BFF18");
-    int TEXT_COLOR_2 = Color.parseColor("#FF890B");
-    int BTN_COLOR = Color.parseColor("#1C262D");
-    int MENU_BG_COLOR = Color.parseColor("#EE1C2A35"); 
-    int MENU_FEATURE_BG_COLOR = Color.parseColor("#DD141C22"); 
-    int MENU_WIDTH = 210;
-    int MENU_HEIGHT = 180;
+    // Panel   #12141A @ 92%  -> 0xEB12141A
+    // Kartu   #1A1D24 @ 96%  -> 0xF51A1D24
+    // Border  #2A2F3A @ 40%  -> 0x662A2F3A
+    // Aksen ON #3DDC84
+    // Track slider #FFFFFF @ 25% -> 0x40FFFFFF
+    // Teks dim #FFFFFF @ 60% -> 0x99FFFFFF
+    int TEXT_COLOR = Color.parseColor("#FFFFFF");          // teks utama
+    int TEXT_COLOR_2 = Color.parseColor("#FFFFFF");        // teks utama
+    int TEXT_DIM = 0x99FFFFFF;                             // teks dim 60%
+    int CATEGORY_COLOR = Color.parseColor("#A8B0BF");      // teks kategori
+    int ACCENT_ON = Color.parseColor("#3DDC84");           // aksen ON
+    int BTN_COLOR = 0xF51A1D24;                            // kartu
+    int MENU_BG_COLOR = 0xEB12141A;                        // panel 92%
+    int MENU_FEATURE_BG_COLOR = Color.TRANSPARENT;         // scroll transparan (kartu menyediakan kontras)
+    int CARD_COLOR = 0xF51A1D24;                           // kartu 96%
+    int CARD_BORDER = 0x662A2F3A;                          // border 40%
+    int TRACK_SLIDER = 0x40FFFFFF;                         // track slider 25%
+    int MENU_WIDTH = 320;
+    int MENU_HEIGHT = 240;
     int POS_X = 0;
     int POS_Y = 100;
 
-    float MENU_CORNER = 10f;
-    int ICON_SIZE = 46; //Change both width and height of image
-    float ICON_ALPHA = 0.7f; //Transparent
-    int ToggleON = Color.GREEN;
-    int ToggleOFF = Color.RED;
-    int BtnON = Color.parseColor("#1b5e20");
-    int BtnOFF = Color.parseColor("#7f0000");
-    int CategoryBG = Color.parseColor("#2F3D4C");
-    int SeekBarColor = Color.parseColor("#80CBC4");
-    int SeekBarProgressColor = Color.parseColor("#80CBC4");
-    int CheckBoxColor = Color.parseColor("#80CBC4");
-    int RadioColor = Color.parseColor("#FFFFFF");
-    String NumberTxtColor = "#41c300";
+    float MENU_CORNER = 24f;   // radius panel 24dp
+    float CARD_CORNER = 999f;  // radius kartu pill
+    int ICON_SIZE = 46;
+    float ICON_ALPHA = 0.7f;
+    int ToggleON = ACCENT_ON;
+    int ToggleOFF = 0x40FFFFFF;
+    int BtnON = ACCENT_ON;
+    int BtnOFF = 0x66FFFFFF;
+    int CategoryBG = Color.TRANSPARENT;
+    int SeekBarColor = ACCENT_ON;
+    int SeekBarProgressColor = ACCENT_ON;
+    int CheckBoxColor = ACCENT_ON;
+    int RadioColor = ACCENT_ON;
+    String NumberTxtColor = "#3DDC84";
+    int CARD_SPACING = 10;      // jarak antar kartu (dp)
+    int PAD_H = 16;             // padding horizontal standar (dp)
     //********************************************************************//
 
     RelativeLayout mCollapsed, mRootContainer;
@@ -139,18 +144,17 @@ public class Menu {
         mCollapsed.setVisibility(View.VISIBLE);
         mCollapsed.setAlpha(ICON_ALPHA);
 
-        //********** The box of the mod menu **********
-        mExpanded = new LinearLayout(context); // Menu markup (when the menu is expanded)
+        //********** The box of the mod menu (dark glass panel) **********
+        mExpanded = new LinearLayout(context);
         mExpanded.setVisibility(View.GONE);
-        mExpanded.setBackgroundColor(MENU_BG_COLOR);
         mExpanded.setOrientation(LinearLayout.VERTICAL);
-        mExpanded.setPadding(8, 8, 8, 8); //So borders would be visible
+        mExpanded.setPadding(dp(12), dp(8), dp(12), dp(10));
         mExpanded.setLayoutParams(new LinearLayout.LayoutParams(dp(MENU_WIDTH), WRAP_CONTENT));
         GradientDrawable gdMenuBody = new GradientDrawable();
-        gdMenuBody.setCornerRadius(MENU_CORNER); //Set corner
-        gdMenuBody.setColor(MENU_BG_COLOR); //Set background color
-        gdMenuBody.setStroke(6, Color.parseColor("#000000")); //Set border
-        mExpanded.setBackground(gdMenuBody); //Apply GradientDrawable to it
+        gdMenuBody.setCornerRadius(dpf(MENU_CORNER)); // radius 24dp
+        gdMenuBody.setColor(MENU_BG_COLOR);           // #12141A @ 92%
+        gdMenuBody.setStroke(dp(1), CARD_BORDER);     // #2A2F3A @ 40%
+        mExpanded.setBackground(gdMenuBody);
 
         //********** The icon to open mod menu **********
         startimage = new ImageView(context);
@@ -158,12 +162,10 @@ public class Menu {
         int applyDimension = (int) TypedValue.applyDimension(1, ICON_SIZE, context.getResources().getDisplayMetrics()); //Icon size
         startimage.getLayoutParams().height = applyDimension;
         startimage.getLayoutParams().width = applyDimension;
-        //startimage.requestLayout();
         startimage.setScaleType(ImageView.ScaleType.FIT_XY);
         byte[] decode = Base64.decode(Icon(), 0);
         startimage.setImageBitmap(BitmapFactory.decodeByteArray(decode, 0, decode.length));
         ((ViewGroup.MarginLayoutParams) startimage.getLayoutParams()).topMargin = convertDipToPixels(10);
-        //Initialize event handlers for buttons, etc.
         startimage.setOnTouchListener(onTouchListener());
         startimage.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
@@ -173,9 +175,9 @@ public class Menu {
         });
 
         //********** The icon in Webview to open mod menu **********
-        WebView wView = new WebView(context); //Icon size width=\"50\" height=\"50\"
+        WebView wView = new WebView(context);
         wView.setLayoutParams(new RelativeLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
-        int applyDimension2 = (int) TypedValue.applyDimension(1, ICON_SIZE, context.getResources().getDisplayMetrics()); //Icon size
+        int applyDimension2 = (int) TypedValue.applyDimension(1, ICON_SIZE, context.getResources().getDisplayMetrics());
         wView.getLayoutParams().height = applyDimension2;
         wView.getLayoutParams().width = applyDimension2;
         wView.loadData("<html>" +
@@ -186,15 +188,15 @@ public class Menu {
                 "</html>", "text/html", "utf-8");
         wView.setBackgroundColor(0x00000000); //Transparent
         wView.setAlpha(ICON_ALPHA);
-        wView.getSettings().setAppCacheEnabled(true);
+        wView.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE);
         wView.setOnTouchListener(onTouchListener());
 
-        //********** Settings icon **********
+        //********** Settings icon (gear) **********
         TextView settings = new TextView(context); //Android 5 can't show ⚙, instead show other icon instead
         settings.setText(Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M ? "⚙" : "\uD83D\uDD27");
-        settings.setTextColor(TEXT_COLOR);
+        settings.setTextColor(TEXT_DIM);
         settings.setTypeface(Typeface.DEFAULT_BOLD);
-        settings.setTextSize(20.0f);
+        settings.setTextSize(18.0f);
         RelativeLayout.LayoutParams rlsettings = new RelativeLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
         rlsettings.addRule(ALIGN_PARENT_RIGHT);
         settings.setLayoutParams(rlsettings);
@@ -223,80 +225,83 @@ public class Menu {
         mSettings.setOrientation(LinearLayout.VERTICAL);
         featureList(SettingsList(), mSettings);
 
-        //********** Title **********
-		RelativeLayout titleText = new RelativeLayout(context);
-		titleText.setPadding(10, 5, 10, 5);
-		titleText.setVerticalGravity(16);
+        //********** Header: drag handle **********
+        View dragHandle = new View(context);
+        LinearLayout.LayoutParams handleParams = new LinearLayout.LayoutParams(dp(36), dp(4));
+        handleParams.gravity = Gravity.CENTER_HORIZONTAL;
+        handleParams.bottomMargin = dp(8);
+        dragHandle.setLayoutParams(handleParams);
+        GradientDrawable gdHandle = new GradientDrawable();
+        gdHandle.setCornerRadius(dp(2));
+        gdHandle.setColor(TRACK_SLIDER);
+        dragHandle.setBackground(gdHandle);
+        dragHandle.setOnTouchListener(onTouchListener()); // drag handle menggerakkan panel
 
-		final TextView title = new TextView(context);
-		title.setTextColor(TEXT_COLOR);
-		title.setTextSize(18.0f);
-		title.setGravity(Gravity.CENTER);
+        //********** Header: judul + badge PRO + kanan "By Hexa" + gear **********
+        RelativeLayout headerRow = new RelativeLayout(context);
+        headerRow.setPadding(dp(PAD_H), dp(2), dp(PAD_H), dp(4));
+        headerRow.setVerticalGravity(Gravity.CENTER_VERTICAL);
+        headerRow.setOnTouchListener(onTouchListener()); // header juga bisa drag
 
-		RelativeLayout.LayoutParams rl = new RelativeLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
-		rl.addRule(RelativeLayout.CENTER_HORIZONTAL);
-		title.setLayoutParams(rl);
+        // kiri: judul + badge
+        LinearLayout titleBox = new LinearLayout(context);
+        titleBox.setOrientation(LinearLayout.HORIZONTAL);
+        titleBox.setGravity(Gravity.CENTER_VERTICAL);
 
-		final int[] colors = {
-			Color.parseColor("#FF0000"), 
-			Color.parseColor("#FF3300"),
-			Color.parseColor("#FF6600"),
-			Color.parseColor("#FF9900"),
-			Color.parseColor("#FAFF01"),
-			Color.parseColor("#FFFF00"), 
-			Color.parseColor("#99FF00"),
-			Color.parseColor("#00FF00"), 
-			Color.parseColor("#00FF99"),
-			Color.parseColor("#00FFFF"), 
-			Color.parseColor("#0099FF"),
-			Color.parseColor("#0000FF"), 
-			Color.parseColor("#6600FF"),
-			Color.parseColor("#CC00FF"), 
-			Color.parseColor("#FF0000") 
-		};
+        TextView title = new TextView(context);
+        title.setTextColor(TEXT_COLOR);
+        title.setTextSize(18.0f);
+        title.setTypeface(null, Typeface.BOLD);
+        titleBox.addView(title);
 
-		final Matrix matrix = new Matrix();
+        TextView badgePro = new TextView(context);
+        badgePro.setText("PRO");
+        badgePro.setTextColor(Color.parseColor("#12141A"));
+        badgePro.setTextSize(10.0f);
+        badgePro.setTypeface(null, Typeface.BOLD);
+        badgePro.setPadding(dp(8), dp(2), dp(8), dp(2));
+        LinearLayout.LayoutParams proParams = new LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
+        proParams.leftMargin = dp(8);
+        badgePro.setLayoutParams(proParams);
+        GradientDrawable gdBadge = new GradientDrawable();
+        gdBadge.setCornerRadius(dp(999));
+        gdBadge.setColor(ACCENT_ON);
+        badgePro.setBackground(gdBadge);
+        titleBox.addView(badgePro);
 
-		final LinearGradient gradient = new LinearGradient(
-			0, 0, 250, 0,
-			colors,
-			null,
-			Shader.TileMode.REPEAT
-		);
+        RelativeLayout.LayoutParams rlTitleBox = new RelativeLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
+        rlTitleBox.addRule(ALIGN_PARENT_LEFT);
+        titleBox.setLayoutParams(rlTitleBox);
 
-		title.getPaint().setShader(gradient);
+        // kanan: By Hexa + gear
+        TextView byHexa = new TextView(context);
+        byHexa.setText("By Hexa");
+        byHexa.setTextColor(TEXT_DIM);
+        byHexa.setTextSize(12.0f);
+        RelativeLayout.LayoutParams rlBy = new RelativeLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
+        rlBy.addRule(ALIGN_PARENT_RIGHT);
+        rlBy.addRule(RelativeLayout.LEFT_OF, settings.getId());
+        byHexa.setLayoutParams(rlBy);
 
-		final ValueAnimator animator = ValueAnimator.ofFloat(0f, 500f);
-		animator.setDuration(1800);
-		animator.setRepeatCount(ValueAnimator.INFINITE);
-		animator.setInterpolator(new LinearInterpolator());
+        headerRow.addView(titleBox);
+        headerRow.addView(byHexa);
+        headerRow.addView(settings);
 
-		animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-				@Override
-				public void onAnimationUpdate(ValueAnimator animation) {
-					Float value = (Float) animation.getAnimatedValue();
-					matrix.setTranslate(value, 0);
-					gradient.setLocalMatrix(matrix);
-					title.invalidate();
-				}
-			});
-
-		animator.start();
-
-        //********** Sub title **********
+        //********** Tagline (marquee dim) **********
         TextView subTitle = new TextView(context);
         subTitle.setEllipsize(TextUtils.TruncateAt.MARQUEE);
         subTitle.setMarqueeRepeatLimit(-1);
         subTitle.setSingleLine(true);
         subTitle.setSelected(true);
-        subTitle.setTextColor(TEXT_COLOR);
+        subTitle.setTextColor(TEXT_DIM);
         subTitle.setTextSize(10.0f);
         subTitle.setGravity(Gravity.CENTER);
-        subTitle.setPadding(0, 0, 0, 5);
+        subTitle.setPadding(dp(PAD_H), 0, dp(PAD_H), dp(6));
 
         //********** Mod menu feature list **********
         scrollView = new ScrollView(context);
-        //Auto size. To set size manually, change the width and height example 500, 500
+        scrollView.setVerticalScrollBarEnabled(false); // tidak ada scrollbar terlihat
+        scrollView.setHorizontalScrollBarEnabled(false);
         scrlLL = new LinearLayout.LayoutParams(MATCH_PARENT, dp(MENU_HEIGHT));
         scrlLLExpanded = new LinearLayout.LayoutParams(mExpanded.getLayoutParams());
         scrlLLExpanded.weight = 1.0f;
@@ -304,54 +309,73 @@ public class Menu {
         scrollView.setBackgroundColor(MENU_FEATURE_BG_COLOR);
         mods = new LinearLayout(context);
         mods.setOrientation(LinearLayout.VERTICAL);
+        mods.setPadding(dp(4), 0, dp(4), 0);
 
-        //********** RelativeLayout for buttons **********
-        RelativeLayout relativeLayout = new RelativeLayout(context);
-        relativeLayout.setPadding(10, 3, 10, 3);
-        relativeLayout.setVerticalGravity(Gravity.CENTER);
+        //********** Footer: HIDE / KILL / Minimize **********
+        RelativeLayout footerRow = new RelativeLayout(context);
+        footerRow.setPadding(dp(PAD_H), dp(2), dp(PAD_H), dp(4));
+        footerRow.setVerticalGravity(Gravity.CENTER);
 
-        //**********  Hide/Kill button **********
+        Button hideBtn = footerButton(context, "HIDE");
         RelativeLayout.LayoutParams lParamsHideBtn = new RelativeLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
         lParamsHideBtn.addRule(ALIGN_PARENT_LEFT);
-
-        Button hideBtn = new Button(context);
         hideBtn.setLayoutParams(lParamsHideBtn);
-        hideBtn.setBackgroundColor(Color.TRANSPARENT);
-        hideBtn.setText("HIDE");
-        hideBtn.setTextColor(TEXT_COLOR);
         hideBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
                 mCollapsed.setVisibility(View.VISIBLE);
                 mCollapsed.setAlpha(0);
                 mExpanded.setVisibility(View.GONE);
-                Toast.makeText(view.getContext(), "Icon hidden. Remember the hidden icon position", Toast.LENGTH_LONG).show();
+                Toast.makeText(view.getContext(), TOAST_PREFIX + "Ikon disembunyikan. Ingat posisi ikon terakhir", Toast.LENGTH_LONG).show();
             }
         });
         hideBtn.setOnLongClickListener(new View.OnLongClickListener() {
             public boolean onLongClick(View view) {
-                Toast.makeText(view.getContext(), "Menu killed", Toast.LENGTH_LONG).show();
+                Toast.makeText(view.getContext(), TOAST_PREFIX + "Menu dimatikan", Toast.LENGTH_LONG).show();
                 rootFrame.removeView(mRootContainer);
                 mWindowManager.removeView(rootFrame);
                 return false;
             }
         });
 
-        //********** Close button **********
-        RelativeLayout.LayoutParams lParamsCloseBtn = new RelativeLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
-        lParamsCloseBtn.addRule(ALIGN_PARENT_RIGHT);
-
-        Button closeBtn = new Button(context);
-        closeBtn.setLayoutParams(lParamsCloseBtn);
-        closeBtn.setBackgroundColor(Color.TRANSPARENT);
-        closeBtn.setText("CLOSE");
-        closeBtn.setTextColor(TEXT_COLOR);
-        closeBtn.setOnClickListener(new View.OnClickListener() {
+        Button killBtn = footerButton(context, "KILL");
+        RelativeLayout.LayoutParams lParamsKillBtn = new RelativeLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
+        lParamsKillBtn.addRule(RelativeLayout.CENTER_HORIZONTAL);
+        killBtn.setLayoutParams(lParamsKillBtn);
+        killBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
+                Toast.makeText(view.getContext(), TOAST_PREFIX + "Menu dimatikan", Toast.LENGTH_LONG).show();
+                rootFrame.removeView(mRootContainer);
+                mWindowManager.removeView(rootFrame);
+            }
+        });
+
+        Button minimizeBtn = footerButton(context, "Minimize");
+        RelativeLayout.LayoutParams lParamsMinBtn = new RelativeLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
+        lParamsMinBtn.addRule(ALIGN_PARENT_RIGHT);
+        minimizeBtn.setLayoutParams(lParamsMinBtn);
+        minimizeBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View view) {
+                // Minimize: panel ke ikon mengambang
                 mCollapsed.setVisibility(View.VISIBLE);
                 mCollapsed.setAlpha(ICON_ALPHA);
                 mExpanded.setVisibility(View.GONE);
             }
         });
+        minimizeBtn.setOnLongClickListener(new View.OnLongClickListener() {
+            public boolean onLongClick(View view) {
+                // Long-press Minimize: auto size vertikal (sama dengan setting -3)
+                boolean next = !Preferences.isExpanded;
+                Preferences.isExpanded = next;
+                Preferences.with(getContext).writeBoolean(-3, next);
+                scrollView.setLayoutParams(next ? scrlLLExpanded : scrlLL);
+                Toast.makeText(view.getContext(), TOAST_PREFIX + (next ? "Auto size vertikal: On" : "Auto size vertikal: Off"), Toast.LENGTH_SHORT).show();
+                return false;
+            }
+        });
+
+        footerRow.addView(hideBtn);
+        footerRow.addView(killBtn);
+        footerRow.addView(minimizeBtn);
 
         //********** Adding view components **********
         mRootContainer.addView(mCollapsed);
@@ -361,17 +385,42 @@ public class Menu {
         } else {
             mCollapsed.addView(startimage);
         }
-        titleText.addView(title);
-        titleText.addView(settings);
-        mExpanded.addView(titleText);
+        mExpanded.addView(dragHandle);
+        mExpanded.addView(headerRow);
         mExpanded.addView(subTitle);
         scrollView.addView(mods);
         mExpanded.addView(scrollView);
-        relativeLayout.addView(hideBtn);
-        relativeLayout.addView(closeBtn);
-        mExpanded.addView(relativeLayout);
+        mExpanded.addView(footerRow);
 
         Init(context, title, subTitle);
+    }
+
+    // Footer text-button bergaya dim
+    private Button footerButton(Context context, String text) {
+        Button b = new Button(context);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextColor(TEXT_DIM);
+        b.setBackgroundColor(Color.TRANSPARENT);
+        b.setPadding(dp(8), 0, dp(8), 0);
+        b.setTextSize(13.0f);
+        return b;
+    }
+
+    // Kartu pill pembungkus setiap baris fitur (radius 999, jarak 10dp, padding 16dp)
+    private LinearLayout featureCard() {
+        LinearLayout card = new LinearLayout(getContext);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(PAD_H), dp(6), dp(PAD_H), dp(6));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
+        lp.setMargins(dp(6), dp(CARD_SPACING / 2), dp(6), dp(CARD_SPACING / 2));
+        card.setLayoutParams(lp);
+        GradientDrawable gd = new GradientDrawable();
+        gd.setCornerRadius(dpf(CARD_CORNER));
+        gd.setColor(CARD_COLOR);
+        gd.setStroke(dp(1), CARD_BORDER);
+        card.setBackground(gd);
+        return card;
     }
 
     public void ShowMenu() {
@@ -384,10 +433,9 @@ public class Menu {
             @Override
             public void run() {
                 //If the save preferences is enabled, it will check if game lib is loaded before starting menu
-                //Comment the if-else code out except startService if you want to run the app and test preferences
                 if (Preferences.loadPref && !IsGameLibLoaded() && !stopChecking) {
                     if (!viewLoaded) {
-                        Category(mods, "Save preferences was been enabled. Waiting for game lib to be loaded...\n\nForce load menu may not apply mods instantly. You would need to reactivate them again");
+                        Category(mods, "Save preferences aktif. Menunggu lib game dimuat...\n\nForce load mungkin perlu re-aktivasi fitur");
                         Button(mods, -100, "Force load menu");
                         viewLoaded = true;
                     }
@@ -405,7 +453,6 @@ public class Menu {
         //Variable to check later if the phone supports Draw over other apps permission
         int iparams = Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O ? 2038 : 2002;
         vmParams = new WindowManager.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, iparams, 8, -3);
-        //params = new WindowManager.LayoutParams(WindowManager.LayoutParams.LAST_APPLICATION_WINDOW, 8, -3);
         vmParams.gravity = 51;
         vmParams.x = POS_X;
         vmParams.y = POS_Y;
@@ -458,12 +505,7 @@ public class Menu {
                         int rawY = (int) (motionEvent.getRawY() - initialTouchY);
                         mExpanded.setAlpha(1f);
                         mCollapsed.setAlpha(1f);
-                        //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
-                        //So that is click event.
                         if (rawX < 10 && rawY < 10 && isViewCollapsed()) {
-                            //When user clicks on the image view of the collapsed layout,
-                            //visibility of the collapsed layout will be changed to "View.GONE"
-                            //and expanded view will become visible.
                             try {
                                 collapsedView.setVisibility(View.GONE);
                                 expandedView.setVisibility(View.VISIBLE);
@@ -475,10 +517,8 @@ public class Menu {
                     case MotionEvent.ACTION_MOVE:
                         mExpanded.setAlpha(0.5f);
                         mCollapsed.setAlpha(0.5f);
-                        //Calculate the X and Y coordinates of the view.
                         vmParams.x = initialX + ((int) (motionEvent.getRawX() - initialTouchX));
                         vmParams.y = initialY + ((int) (motionEvent.getRawY() - initialTouchY));
-                        //Update the layout with new X & Y coordinate
                         mWindowManager.updateViewLayout(rootFrame, vmParams);
                         return true;
                     default:
@@ -489,13 +529,11 @@ public class Menu {
     }
 
     private void featureList(String[] listFT, LinearLayout linearLayout) {
-        //Currently looks messy right now. Let me know if you have improvements
         int featNum, subFeat = 0;
         LinearLayout llBak = linearLayout;
 
         for (int i = 0; i < listFT.length; i++) {
             boolean switchedOn = false;
-            //Log.i("featureList", listFT[i]);
             String feature = listFT[i];
             if (feature.contains("_True")) {
                 switchedOn = true;
@@ -504,7 +542,6 @@ public class Menu {
 
             linearLayout = llBak;
             if (feature.contains("CollapseAdd_")) {
-                //if (collapse != null)
                 linearLayout = mCollapse;
                 feature = feature.replaceFirst("CollapseAdd_", "");
             }
@@ -576,72 +613,122 @@ public class Menu {
         }
     }
 
+    //********** Switch dua segmen "Off | On" (dark glass) **********
     private void Switch(LinearLayout linLayout, final int featNum, final String featName, boolean swiOn) {
-        final Switch switchR = new Switch(getContext);
-        ColorStateList buttonStates = new ColorStateList(
-                new int[][]{
-                        new int[]{-android.R.attr.state_enabled},
-                        new int[]{android.R.attr.state_checked},
-                        new int[]{}
-                },
-                new int[]{
-                        Color.BLUE,
-                        ToggleON, // ON
-                        ToggleOFF // OFF
-                }
-        );
-        //Set colors of the switch. Comment out if you don't like it
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            try {
-                switchR.getThumbDrawable().setTintList(buttonStates);
-                switchR.getTrackDrawable().setTintList(buttonStates);
-            } catch (NullPointerException ex) {
-                Log.d(TAG, String.valueOf(ex));
-            }
-        }
-        switchR.setText(featName);
-        switchR.setTextColor(TEXT_COLOR_2);
-        switchR.setPadding(10, 5, 0, 5);
-        switchR.setChecked(Preferences.loadPrefBool(featName, featNum, swiOn));
-        switchR.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            public void onCheckedChanged(CompoundButton compoundButton, boolean bool) {
-                Preferences.changeFeatureBool(featName, featNum, bool);
-                switch (featNum) {
+        final LinearLayout card = featureCard();
+
+        // Baris: nama fitur kiri, switch kanan
+        LinearLayout row = new LinearLayout(getContext);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView name = new TextView(getContext);
+        name.setText(featName);
+        name.setTextColor(TEXT_COLOR);
+        name.setTextSize(14.0f);
+        LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f);
+        name.setLayoutParams(nameParams);
+        row.addView(name);
+
+        final LinearLayout segSwitch = new LinearLayout(getContext);
+        segSwitch.setOrientation(LinearLayout.HORIZONTAL);
+        segSwitch.setGravity(Gravity.CENTER);
+        GradientDrawable gdTrack = new GradientDrawable();
+        gdTrack.setCornerRadius(dp(999));
+        gdTrack.setColor(TRACK_SLIDER); // #FFFFFF @ 25%
+        segSwitch.setBackground(gdTrack);
+        int pad = dp(2);
+        segSwitch.setPadding(pad, pad, pad, pad);
+
+        final TextView segOff = segLabel("Off");
+        final TextView segOn = segLabel("On");
+        segOff.setPadding(dp(12), dp(3), dp(12), dp(3));
+        segOn.setPadding(dp(12), dp(3), dp(12), dp(3));
+        segSwitch.addView(segOff);
+        segSwitch.addView(segOn);
+
+        final boolean[] isOn = {Preferences.loadPrefBool(featName, featNum, swiOn)};
+        final int fn = featNum;
+        final String fname = featName;
+
+        segSwitch.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View view) {
+                isOn[0] = !isOn[0];
+                paintSegments(segOff, segOn, isOn[0]);
+                Preferences.changeFeatureBool(fname, fn, isOn[0]);
+                switch (fn) {
                     case -1: //Save perferences
-                        Preferences.with(switchR.getContext()).writeBoolean(-1, bool);
-                        if (bool == false)
-                            Preferences.with(switchR.getContext()).clear(); //Clear perferences if switched off
+                        Preferences.with(segSwitch.getContext()).writeBoolean(-1, isOn[0]);
+                        if (isOn[0] == false)
+                            Preferences.with(segSwitch.getContext()).clear(); //Clear perferences if switched off
                         break;
                     case -3:
-                        Preferences.isExpanded = bool;
-                        scrollView.setLayoutParams(bool ? scrlLLExpanded : scrlLL);
+                        Preferences.isExpanded = isOn[0];
+                        scrollView.setLayoutParams(isOn[0] ? scrlLLExpanded : scrlLL);
                         break;
                 }
             }
         });
 
-        linLayout.addView(switchR);
+        paintSegments(segOff, segOn, isOn[0]);
+        row.addView(segSwitch);
+        card.addView(row);
+        linLayout.addView(card);
+    }
+
+    private TextView segLabel(String text) {
+        TextView t = new TextView(getContext);
+        t.setText(text);
+        t.setTextSize(12.0f);
+        t.setTypeface(null, Typeface.BOLD);
+        t.setGravity(Gravity.CENTER);
+        t.setTextColor(TEXT_DIM);
+        return t;
+    }
+
+    private void paintSegments(TextView segOff, TextView segOn, boolean on) {
+        GradientDrawable gdOn = new GradientDrawable();
+        gdOn.setCornerRadius(dp(999));
+        gdOn.setColor(ACCENT_ON); // pill hijau
+        GradientDrawable gdOff = new GradientDrawable();
+        gdOff.setCornerRadius(dp(999));
+        gdOff.setColor(BtnOFF);   // segmen Off terang
+        segOn.setBackground(on ? gdOn : null);
+        segOn.setTextColor(on ? Color.WHITE : TEXT_DIM);
+        segOff.setBackground(on ? null : gdOff);
+        segOff.setTextColor(on ? TEXT_DIM : Color.WHITE);
     }
 
     private void SeekBar(LinearLayout linLayout, final int featNum, final String featName, final int min, int max) {
         int loadedProg = Preferences.loadPrefInt(featName, featNum);
+        // Default UI 15 (rentang 1-100) saat belum ada nilai tersimpan
+        int shownProg = (loadedProg == 0) ? 15 : loadedProg;
+
+        final LinearLayout card = featureCard();
         LinearLayout linearLayout = new LinearLayout(getContext);
-        linearLayout.setPadding(10, 5, 0, 5);
         linearLayout.setOrientation(LinearLayout.VERTICAL);
         linearLayout.setGravity(Gravity.CENTER);
 
         final TextView textView = new TextView(getContext);
-        textView.setText(Html.fromHtml(featName + ": <font color='" + NumberTxtColor + "'>" + ((loadedProg == 0) ? min : loadedProg)));
-        textView.setTextColor(TEXT_COLOR_2);
+        textView.setText(Html.fromHtml(featName + ": <font color='" + NumberTxtColor + "'>" + shownProg));
+        textView.setTextColor(TEXT_COLOR);
+        textView.setTextSize(14.0f);
 
         SeekBar seekBar = new SeekBar(getContext);
-        seekBar.setPadding(25, 10, 35, 10);
+        seekBar.setPadding(0, dp(4), 0, dp(4));
         seekBar.setMax(max);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             seekBar.setMin(min); //setMin for Oreo and above
-        seekBar.setProgress((loadedProg == 0) ? min : loadedProg);
+        seekBar.setProgress(shownProg);
         seekBar.getThumb().setColorFilter(SeekBarColor, PorterDuff.Mode.SRC_ATOP);
-        seekBar.getProgressDrawable().setColorFilter(SeekBarProgressColor, PorterDuff.Mode.SRC_ATOP);
+        // Track #FFFFFF @ 25%, progress aksen #3DDC84
+        try {
+            LayerDrawable progressDrawable = (LayerDrawable) seekBar.getProgressDrawable();
+            progressDrawable.getDrawable(0).setColorFilter(TRACK_SLIDER, PorterDuff.Mode.SRC_ATOP);
+            progressDrawable.getDrawable(1).setColorFilter(SeekBarProgressColor, PorterDuff.Mode.SRC_ATOP);
+        } catch (ClassCastException | IndexOutOfBoundsException ex) {
+            seekBar.getProgressDrawable().setColorFilter(SeekBarProgressColor, PorterDuff.Mode.SRC_ATOP);
+        }
         seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onStartTrackingTouch(SeekBar seekBar) {
             }
@@ -650,7 +737,6 @@ public class Menu {
             }
 
             public void onProgressChanged(SeekBar seekBar, int i, boolean z) {
-                //if progress is greater than minimum, don't go below. Else, set progress
                 seekBar.setProgress(i < min ? min : i);
                 Preferences.changeFeatureInt(featName, featNum, i < min ? min : i);
                 textView.setText(Html.fromHtml(featName + ": <font color='" + NumberTxtColor + "'>" + (i < min ? min : i)));
@@ -658,23 +744,23 @@ public class Menu {
         });
         linearLayout.addView(textView);
         linearLayout.addView(seekBar);
-
-        linLayout.addView(linearLayout);
+        card.addView(linearLayout);
+        linLayout.addView(card);
     }
 
     private void Button(LinearLayout linLayout, final int featNum, final String featName) {
+        final LinearLayout card = featureCard();
         final Button button = new Button(getContext);
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT);
-        layoutParams.setMargins(7, 5, 7, 5);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
         button.setLayoutParams(layoutParams);
-        button.setTextColor(TEXT_COLOR_2);
-        button.setAllCaps(false); //Disable caps to support html
+        button.setTextColor(ACCENT_ON);
+        button.setAllCaps(false);
+        button.setTextSize(14.0f);
         button.setText(Html.fromHtml(featName));
-        button.setBackgroundColor(BTN_COLOR);
+        button.setBackgroundColor(Color.TRANSPARENT);
         button.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 switch (featNum) {
-
                     case -6:
                         scrollView.removeView(mSettings);
                         scrollView.addView(mods);
@@ -687,18 +773,19 @@ public class Menu {
             }
         });
 
-        linLayout.addView(button);
+        card.addView(button);
+        linLayout.addView(card);
     }
 
     private void ButtonLink(LinearLayout linLayout, final String featName, final String url) {
+        final LinearLayout card = featureCard();
         final Button button = new Button(getContext);
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT);
-        layoutParams.setMargins(7, 5, 7, 5);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
         button.setLayoutParams(layoutParams);
-        button.setAllCaps(false); //Disable caps to support html
-        button.setTextColor(TEXT_COLOR_2);
+        button.setAllCaps(false);
+        button.setTextColor(ACCENT_ON);
         button.setText(Html.fromHtml(featName));
-        button.setBackgroundColor(BTN_COLOR);
+        button.setBackgroundColor(Color.TRANSPARENT);
         button.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -707,26 +794,29 @@ public class Menu {
                 getContext.startActivity(intent);
             }
         });
-        linLayout.addView(button);
+        card.addView(button);
+        linLayout.addView(card);
     }
 
     private void ButtonOnOff(LinearLayout linLayout, final int featNum, String featName, boolean switchedOn) {
+        final LinearLayout card = featureCard();
         final Button button = new Button(getContext);
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT);
-        layoutParams.setMargins(7, 5, 7, 5);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
         button.setLayoutParams(layoutParams);
-        button.setTextColor(TEXT_COLOR_2);
-        button.setAllCaps(false); //Disable caps to support html
+        button.setTextColor(TEXT_COLOR);
+        button.setAllCaps(false);
 
         final String finalfeatName = featName.replace("OnOff_", "");
         boolean isOn = Preferences.loadPrefBool(featName, featNum, switchedOn);
         if (isOn) {
             button.setText(Html.fromHtml(finalfeatName + ": ON"));
-            button.setBackgroundColor(BtnON);
+            button.setTextColor(ACCENT_ON);
+            button.setBackgroundColor(Color.TRANSPARENT);
             isOn = false;
         } else {
             button.setText(Html.fromHtml(finalfeatName + ": OFF"));
-            button.setBackgroundColor(BtnOFF);
+            button.setTextColor(TEXT_DIM);
+            button.setBackgroundColor(Color.TRANSPARENT);
             isOn = true;
         }
         final boolean finalIsOn = isOn;
@@ -735,48 +825,46 @@ public class Menu {
 
             public void onClick(View v) {
                 Preferences.changeFeatureBool(finalfeatName, featNum, isOn);
-                //Log.d(TAG, finalfeatName + " " + featNum + " " + isActive2);
                 if (isOn) {
                     button.setText(Html.fromHtml(finalfeatName + ": ON"));
-                    button.setBackgroundColor(BtnON);
+                    button.setTextColor(ACCENT_ON);
+                    button.setBackgroundColor(Color.TRANSPARENT);
                     isOn = false;
                 } else {
                     button.setText(Html.fromHtml(finalfeatName + ": OFF"));
-                    button.setBackgroundColor(BtnOFF);
+                    button.setTextColor(TEXT_DIM);
+                    button.setBackgroundColor(Color.TRANSPARENT);
                     isOn = true;
                 }
             }
         });
-        linLayout.addView(button);
+        card.addView(button);
+        linLayout.addView(card);
     }
 
     private void Spinner(LinearLayout linLayout, final int featNum, final String featName, final String list) {
         Log.d(TAG, "spinner " + featNum + " " + featName + " " + list);
         final List<String> lists = new LinkedList<>(Arrays.asList(list.split(",")));
 
-        // Create another LinearLayout as a workaround to use it as a background
-        // to keep the down arrow symbol. No arrow symbol if setBackgroundColor set
+        final LinearLayout card = featureCard();
         LinearLayout linearLayout2 = new LinearLayout(getContext);
         LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
-        layoutParams2.setMargins(7, 2, 7, 2);
         linearLayout2.setOrientation(LinearLayout.VERTICAL);
-        linearLayout2.setBackgroundColor(BTN_COLOR);
+        linearLayout2.setBackgroundColor(Color.TRANSPARENT);
         linearLayout2.setLayoutParams(layoutParams2);
 
         final Spinner spinner = new Spinner(getContext, Spinner.MODE_DROPDOWN);
         spinner.setLayoutParams(layoutParams2);
-        spinner.getBackground().setColorFilter(1, PorterDuff.Mode.SRC_ATOP); //trick to show white down arrow color
-        //Creating the ArrayAdapter instance having the list
+        spinner.getBackground().setColorFilter(1, PorterDuff.Mode.SRC_ATOP);
         ArrayAdapter aa = new ArrayAdapter(getContext, android.R.layout.simple_spinner_dropdown_item, lists);
         aa.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        //Setting the ArrayAdapter data on the Spinner'
         spinner.setAdapter(aa);
         spinner.setSelection(Preferences.loadPrefInt(featName, featNum));
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parentView, View selectedItemView, int position, long id) {
                 Preferences.changeFeatureInt(spinner.getSelectedItem().toString(), featNum, position);
-                ((TextView) parentView.getChildAt(0)).setTextColor(TEXT_COLOR_2);
+                ((TextView) parentView.getChildAt(0)).setTextColor(TEXT_COLOR);
             }
 
             @Override
@@ -784,21 +872,19 @@ public class Menu {
             }
         });
         linearLayout2.addView(spinner);
-        linLayout.addView(linearLayout2);
+        card.addView(linearLayout2);
+        linLayout.addView(card);
     }
 
     private void InputNum(LinearLayout linLayout, final int featNum, final String featName, final int maxValue) {
-        LinearLayout linearLayout = new LinearLayout(getContext);
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT);
-        layoutParams.setMargins(7, 5, 7, 5);
-
+        final LinearLayout card = featureCard();
         final Button button = new Button(getContext);
         int num = Preferences.loadPrefInt(featName, featNum);
         button.setText(Html.fromHtml(featName + ": <font color='" + NumberTxtColor + "'>" + ((num == 0) ? 1 : num) + "</font>"));
         button.setAllCaps(false);
-        button.setLayoutParams(layoutParams);
-        button.setBackgroundColor(BTN_COLOR);
-        button.setTextColor(TEXT_COLOR_2);
+        button.setLayoutParams(new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT));
+        button.setTextColor(TEXT_COLOR);
+        button.setBackgroundColor(Color.TRANSPARENT);
         button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -828,7 +914,7 @@ public class Menu {
                 alertName.setView(editText);
                 LinearLayout layoutName = new LinearLayout(getContext);
                 layoutName.setOrientation(LinearLayout.VERTICAL);
-                layoutName.addView(editText); // displays the user input bar
+                layoutName.addView(editText);
                 alertName.setView(layoutName);
 
                 alertName.setPositiveButton("OK", new DialogInterface.OnClickListener() {
@@ -854,14 +940,13 @@ public class Menu {
 
                 alertName.setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int whichButton) {
-                        // dialog.cancel(); // closes dialog
                         InputMethodManager imm = (InputMethodManager) getContext.getSystemService(getContext.INPUT_METHOD_SERVICE);
                         imm.toggleSoftInput(InputMethodManager.HIDE_IMPLICIT_ONLY, 0);
                     }
                 });
 
                 if (overlayRequired) {
-                    AlertDialog dialog = alertName.create(); // display the dialog
+                    AlertDialog dialog = alertName.create();
                     dialog.getWindow().setType(Build.VERSION.SDK_INT >= 26 ? 2038 : 2002);
                     dialog.show();
                 } else {
@@ -870,24 +955,21 @@ public class Menu {
             }
         });
 
-        linearLayout.addView(button);
-        linLayout.addView(linearLayout);
+        card.addView(button);
+        linLayout.addView(card);
     }
 
     private void InputText(LinearLayout linLayout, final int featNum, final String featName) {
-        LinearLayout linearLayout = new LinearLayout(getContext);
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT);
-        layoutParams.setMargins(7, 5, 7, 5);
-
+        final LinearLayout card = featureCard();
         final Button button = new Button(getContext);
 
         String string = Preferences.loadPrefString(featName, featNum);
         button.setText(Html.fromHtml(featName + ": <font color='" + NumberTxtColor + "'>" + string + "</font>"));
 
         button.setAllCaps(false);
-        button.setLayoutParams(layoutParams);
-        button.setBackgroundColor(BTN_COLOR);
-        button.setTextColor(TEXT_COLOR_2);
+        button.setLayoutParams(new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT));
+        button.setTextColor(TEXT_COLOR);
+        button.setBackgroundColor(Color.TRANSPARENT);
         button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -911,7 +993,7 @@ public class Menu {
                 alertName.setView(editText);
                 LinearLayout layoutName = new LinearLayout(getContext);
                 layoutName.setOrientation(LinearLayout.VERTICAL);
-                layoutName.addView(editText); // displays the user input bar
+                layoutName.addView(editText);
                 alertName.setView(layoutName);
 
                 alertName.setPositiveButton("OK", new DialogInterface.OnClickListener() {
@@ -925,15 +1007,13 @@ public class Menu {
 
                 alertName.setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int whichButton) {
-                        //dialog.cancel(); // closes dialog
                         InputMethodManager imm = (InputMethodManager) getContext.getSystemService(getContext.INPUT_METHOD_SERVICE);
                         imm.toggleSoftInput(InputMethodManager.HIDE_IMPLICIT_ONLY, 0);
                     }
                 });
 
-
                 if (overlayRequired) {
-                    AlertDialog dialog = alertName.create(); // display the dialog
+                    AlertDialog dialog = alertName.create();
                     dialog.getWindow().setType(Build.VERSION.SDK_INT >= 26 ? 2038 : 2002);
                     dialog.show();
                 } else {
@@ -942,40 +1022,38 @@ public class Menu {
             }
         });
 
-        linearLayout.addView(button);
-        linLayout.addView(linearLayout);
+        card.addView(button);
+        linLayout.addView(card);
     }
 
     private void CheckBox(LinearLayout linLayout, final int featNum, final String featName, boolean switchedOn) {
+        final LinearLayout card = featureCard();
         final CheckBox checkBox = new CheckBox(getContext);
         checkBox.setText(featName);
-        checkBox.setTextColor(TEXT_COLOR_2);
+        checkBox.setTextColor(TEXT_COLOR);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
             checkBox.setButtonTintList(ColorStateList.valueOf(CheckBoxColor));
         checkBox.setChecked(Preferences.loadPrefBool(featName, featNum, switchedOn));
         checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                if (checkBox.isChecked()) {
-                    Preferences.changeFeatureBool(featName, featNum, isChecked);
-                } else {
-                    Preferences.changeFeatureBool(featName, featNum, isChecked);
-                }
+                Preferences.changeFeatureBool(featName, featNum, isChecked);
             }
         });
-        linLayout.addView(checkBox);
+        card.addView(checkBox);
+        linLayout.addView(card);
     }
 
     private void RadioButton(LinearLayout linLayout, final int featNum, String featName, final String list) {
-        //Credit: LoraZalora
+        final LinearLayout card = featureCard();
         final List<String> lists = new LinkedList<>(Arrays.asList(list.split(",")));
 
         final TextView textView = new TextView(getContext);
         textView.setText(featName + ":");
-        textView.setTextColor(TEXT_COLOR_2);
+        textView.setTextColor(TEXT_COLOR);
 
         final RadioGroup radioGroup = new RadioGroup(getContext);
-        radioGroup.setPadding(10, 5, 10, 5);
+        radioGroup.setPadding(0, dp(4), 0, dp(4));
         radioGroup.setOrientation(LinearLayout.VERTICAL);
         radioGroup.addView(textView);
 
@@ -988,9 +1066,8 @@ public class Menu {
                     Preferences.changeFeatureInt(finalfeatName, featNum, radioGroup.indexOfChild(Radioo));
                 }
             };
-            System.out.println(lists.get(i));
             Radioo.setText(lists.get(i));
-            Radioo.setTextColor(Color.LTGRAY);
+            Radioo.setTextColor(TEXT_DIM);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
                 Radioo.setButtonTintList(ColorStateList.valueOf(RadioColor));
             Radioo.setOnClickListener(first_radio_listener);
@@ -1002,33 +1079,36 @@ public class Menu {
             textView.setText(Html.fromHtml(featName + ": <font color='" + NumberTxtColor + "'>" + lists.get(index - 1)));
             ((RadioButton) radioGroup.getChildAt(index)).setChecked(true);
         }
-        linLayout.addView(radioGroup);
+        card.addView(radioGroup);
+        linLayout.addView(card);
     }
 
     private void Collapse(LinearLayout linLayout, final String text, final boolean expanded) {
-        LinearLayout.LayoutParams layoutParamsLL = new LinearLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT);
-        layoutParamsLL.setMargins(0, 5, 0, 0);
+        LinearLayout.LayoutParams layoutParamsLL = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
+        layoutParamsLL.setMargins(dp(6), dp(CARD_SPACING / 2), dp(6), dp(CARD_SPACING / 2));
 
         LinearLayout collapse = new LinearLayout(getContext);
         collapse.setLayoutParams(layoutParamsLL);
-        collapse.setVerticalGravity(16);
         collapse.setOrientation(LinearLayout.VERTICAL);
 
         final LinearLayout collapseSub = new LinearLayout(getContext);
-        collapseSub.setVerticalGravity(16);
-        collapseSub.setPadding(0, 5, 0, 5);
+        collapseSub.setPadding(dp(PAD_H), dp(5), dp(PAD_H), dp(5));
         collapseSub.setOrientation(LinearLayout.VERTICAL);
-        collapseSub.setBackgroundColor(Color.parseColor("#222D38"));
+        collapseSub.setBackgroundColor(CARD_COLOR);
         collapseSub.setVisibility(View.GONE);
         mCollapse = collapseSub;
 
         final TextView textView = new TextView(getContext);
-        textView.setBackgroundColor(CategoryBG);
+        textView.setPadding(dp(PAD_H), dp(10), dp(PAD_H), dp(10));
         textView.setText("▽ " + text + " ▽");
         textView.setGravity(Gravity.CENTER);
-        textView.setTextColor(TEXT_COLOR_2);
+        textView.setTextColor(CATEGORY_COLOR);
         textView.setTypeface(null, Typeface.BOLD);
-        textView.setPadding(0, 20, 0, 20);
+        GradientDrawable gd = new GradientDrawable();
+        gd.setCornerRadius(dp(16));
+        gd.setColor(CARD_COLOR);
+        gd.setStroke(dp(1), CARD_BORDER);
+        textView.setBackground(gd);
 
         if (expanded) {
             collapseSub.setVisibility(View.VISIBLE);
@@ -1059,20 +1139,20 @@ public class Menu {
 
     private void Category(LinearLayout linLayout, String text) {
         TextView textView = new TextView(getContext);
-        textView.setBackgroundColor(CategoryBG);
         textView.setText(Html.fromHtml(text));
         textView.setGravity(Gravity.CENTER);
-        textView.setTextColor(TEXT_COLOR_2);
+        textView.setTextColor(CATEGORY_COLOR); // teks kategori #A8B0BF
         textView.setTypeface(null, Typeface.BOLD);
-        textView.setPadding(0, 5, 0, 5);
+        textView.setPadding(dp(PAD_H), dp(8), dp(PAD_H), dp(4));
+        textView.setTextSize(13.0f);
         linLayout.addView(textView);
     }
 
     private void TextView(LinearLayout linLayout, String text) {
         TextView textView = new TextView(getContext);
         textView.setText(Html.fromHtml(text));
-        textView.setTextColor(TEXT_COLOR_2);
-        textView.setPadding(10, 5, 10, 5);
+        textView.setTextColor(TEXT_DIM);
+        textView.setPadding(dp(PAD_H), dp(5), dp(PAD_H), dp(5));
         linLayout.addView(textView);
     }
 
@@ -1080,8 +1160,8 @@ public class Menu {
         WebView wView = new WebView(getContext);
         wView.loadData(text, "text/html", "utf-8");
         wView.setBackgroundColor(0x00000000); //Transparent
-        wView.setPadding(0, 5, 0, 5);
-        wView.getSettings().setAppCacheEnabled(false);
+        wView.setPadding(dp(PAD_H), dp(5), dp(PAD_H), dp(5));
+        wView.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE);
         linLayout.addView(wView);
     }
 
@@ -1096,6 +1176,11 @@ public class Menu {
 
     private int dp(int i) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, (float) i, getContext.getResources().getDisplayMetrics());
+    }
+
+    // versi float untuk radius token (24f / 999f)
+    private int dpf(float f) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, f, getContext.getResources().getDisplayMetrics());
     }
 
     public void setVisibility(int view) {
