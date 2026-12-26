@@ -125,71 +125,61 @@ jobs:
           name: hexamods-standalone
           path: app/build/outputs/apk/release/*.apk
 
-  pack:
-    name: Inject lib into base game APK + sign
+  harden:
+    name: PairIP bypass + mod injection (GATE 2-3)
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build, triage]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17 (build-tools zipalign and apksigner)
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Download standalone APK
+      - name: Download mod standalone APK
         uses: actions/download-artifact@v4
         with:
           name: hexamods-standalone
           path: dist/
 
-      - name: Download original game APK from release base-apk
+      - name: Download base APK (release base-apk)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download base-apk --repo "$GITHUB_REPOSITORY" --pattern "*.apk" --dir dist/ --clobber
-          ls -la dist/
+          mkdir -p work/
+          gh release download base-apk --repo "$GITHUB_REPOSITORY" --pattern "*.apk" --dir work/ --clobber
+          ls -la work/ dist/
 
-      - name: Inject libhexamods.so into base APK
-        run: |
-          MOD_APK=$(ls dist/*release*.apk | head -1)
-          BASE_APK=$(ls dist/Epic*.apk dist/base*.apk 2>/dev/null | head -1)
-          [ -z "$BASE_APK" ] && BASE_APK=$(ls dist/*.apk | grep -v release | head -1)
-          echo "mod=$MOD_APK base=$BASE_APK"
+      - name: Harden (strip PairIP + inject mod + sign + static gates)
+        env:
+          LAUNCHER_ACTIVITY: ${{ needs.triage.outputs.launcher }}
+        run: bash scripts/harden.sh
 
-          unzip -j "$MOD_APK" "lib/arm64-v8a/libhexamods.so" -d out/
-          cp "$BASE_APK" dist/hexamods-merged.apk
-          mkdir -p lib/arm64-v8a
-          cp out/libhexamods.so lib/arm64-v8a/
-          zip dist/hexamods-merged.apk lib/arm64-v8a/libhexamods.so
-
-      - name: Zipalign (4-byte, page-align native libs)
-        run: |
-          BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
-          "$BT/zipalign" -f -p 4 dist/hexamods-merged.apk dist/hexamods-aligned.apk
-
-      - name: Generate keystore + sign with apksigner
-        run: |
-          BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
-          keytool -genkeypair -v -keystore hexa.jks -alias hexa \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass hexamods123 -keypass hexamods123 \
-            -dname "CN=Hexa Mods, OU=Hexa, O=Hexa, L=Indramayu, ST=Jawa Barat, C=ID"
-          "$BT/apksigner" sign --ks hexa.jks --ks-pass pass:hexamods123 \
-            --key-pass pass:hexamods123 --out dist/hexamods-signed.apk dist/hexamods-aligned.apk
-          "$BT/apksigner" verify --print-certs dist/hexamods-signed.apk
-
-      - name: Verify final APK contents
-        run: |
-          unzip -l dist/hexamods-signed.apk | tee /tmp/final.txt
-          grep -q "lib/arm64-v8a/libil2cpp.so" /tmp/final.txt || { echo "ERROR: libil2cpp.so missing"; exit 1; }
-          grep -q "lib/arm64-v8a/libhexamods.so" /tmp/final.txt || { echo "ERROR: libhexamods.so missing"; exit 1; }
-          echo "GATE 6 verification OK: libil2cpp.so + libhexamods.so present"
-
-      - name: Upload hexamods-apk
+      - name: Upload hexamods-test.apk + verify.log + rollback
         uses: actions/upload-artifact@v4
         with:
-          name: hexamods-apk
-          path: dist/hexamods-signed.apk
+          name: hexamods-test
+          path: |
+            dist/hexamods-test.apk
+            dist/rollback-1-base-original.apk
+            work/harden/verify.log
+            work/harden/manifest-final.xml
+
+      - name: Commit verify evidence [skip ci]
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "hexa-ci-bot"
+          git config user.email "hexa-ci-bot@users.noreply.github.com"
+          mkdir -p docs/harden
+          cp work/harden/verify.log docs/harden/verify.log
+          cp work/harden/manifest-final.xml docs/harden/manifest-final.xml
+          git add docs/harden/
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan evidence"
+          else
+            git commit -m "fix(pairip): CI harden evidence [skip ci]"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
