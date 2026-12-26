@@ -33,7 +33,20 @@ jobs:
       - name: Build
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --stacktrace
+          set -o pipefail
+          ./gradlew assembleRelease --stacktrace 2>&1 | tee build.log || {
+            echo "::error::BUILD FAILED — last error lines follow"
+            grep -E "error:|Error:|FAILURE|Caused by|What went wrong" build.log | tail -6 | cut -c1-3800 | while IFS= read -r l; do echo "::error::$l"; done
+            tail -4 build.log | cut -c1-3800 | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          }
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
 
       - name: Verify native library inside APK
         run: |
